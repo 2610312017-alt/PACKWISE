@@ -47,6 +47,10 @@ npm test
 ```
 
 Runs `tests/run-tests.mjs` covering product rotation, boundary validation, AABB collision & overlap prevention, space utilization & wasted space, FFD & BFD (including infeasible edge cases), weight limits, polymorphic fragile/liquid/live-pet handling, order completion validation, Sequelize relational CRUD, and asynchronous `fs/promises` file operations.
+<img width="699" height="292" alt="Screenshot 2026-12-18 223535" src="https://github.com/user-attachments/assets/36aa9699-7ee3-4783-b36b-dcb3582649be" />
+<img width="862" height="337" alt="Screenshot 2026-12-18 223604" src="https://github.com/user-attachments/assets/2cfbec03-9bb6-4c18-ac12-154cc71ddb40" />
+<img width="851" height="418" alt="Screenshot 2026-12-18 223640" src="https://github.com/user-attachments/assets/beda7bc3-45e7-4ae9-a593-f6f65dd9d80a" />
+
 
 ---
 
