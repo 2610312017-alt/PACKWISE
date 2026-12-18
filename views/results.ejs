@@ -1,0 +1,289 @@
+<div class="page-wrap">
+  <% if (!order || !result) { %>
+    <div class="sheet" style="text-align:center;padding:48px 24px;">
+      <h1 class="page-title">No Completed Order Yet</h1>
+      <p class="page-subtitle" style="margin:10px auto 24px;">Complete a shift at the packing workbench to inspect your performance report and FFD vs BFD comparison.</p>
+      <a href="/play" class="btn btn-primary">Start Packing</a>
+    </div>
+  <% } else {
+    const manual = comparison.manual || {};
+    const ffd = comparison.ffd || {};
+    const bfd = comparison.bfd || {};
+    const smallest = comparison.smallestHeuristicBox || null;
+    const rarity = RARITY_CONFIG[order.customerType] || RARITY_CONFIG.common;
+  %>
+    <div class="page-head">
+      <div>
+        <p class="meta-line" style="margin:0 0 6px;">
+          <span>Order #<%= order.orderCode %></span>
+          <span class="sep">·</span>
+          <span><%= order.customerName %></span>
+          <span class="sep">·</span>
+          <span style="color:<%= rarity.color %>;font-weight:700;"><%= rarity.label %></span>
+          <span class="sep">·</span>
+          <span><%= order.gameMode === 'clothing' ? 'Clothing Shop' : 'Parcel Depot' %> Level <%= order.levelNumber %></span>
+        </p>
+        <h1 class="page-title">Order Completion Report</h1>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <% if (result.reportFile) { %>
+          <a href="/api/reports/<%= encodeURIComponent(result.reportFile) %>" class="btn btn-sm">Download JSON Report</a>
+        <% } %>
+        <a href="<%= order.gameMode === 'clothing' ? '/clothing' : '/play' %>?level=<%= order.levelNumber %>" class="btn btn-sm">Replay Level</a>
+        <% if (hasNextLevel) { %>
+          <a href="<%= order.gameMode === 'clothing' ? '/clothing' : '/play' %>?level=<%= nextLevel %>" class="btn btn-primary btn-sm">Next Level</a>
+        <% } %>
+      </div>
+    </div>
+
+    <section class="sheet report-hero" style="margin-bottom:28px;">
+      <div>
+        <div class="star-row stars-lg" aria-label="<%= result.starRating %> of 3 stars">
+          <% for (let s = 1; s <= 3; s++) { %>
+            <span class="<%= s <= result.starRating ? 'star-on' : 'star-off' %>">&#9733;</span>
+          <% } %>
+        </div>
+        <h2 style="font-family:var(--font-display);font-size:1.75rem;margin:8px 0 4px;">
+          Score <span class="mono"><%= result.performanceScore %></span> / 100
+        </h2>
+        <p style="margin:0;color:var(--muted);">
+          Strategy used: <strong><%= result.algorithmUsed %></strong> ·
+          Safety status:
+          <span class="<%= result.isSafe ? 'status-text-ok' : 'status-text-bad' %>">
+            <%= result.isSafe ? 'Safe & Verified' : safetyIssues.length + ' Safety Issue(s)' %>
+          </span>
+        </p>
+      </div>
+
+      <div style="display:flex;gap:28px;flex-wrap:wrap;">
+        <div>
+          <div class="kpi-label">Net Earnings</div>
+          <div class="kpi-value" style="color:var(--green);">+$<%= order.totalEarnings %></div>
+        </div>
+        <div>
+          <div class="kpi-label">Efficiency Bonus</div>
+          <div class="kpi-value">+$<%= order.efficiencyBonus %></div>
+        </div>
+        <div>
+          <div class="kpi-label">Material Cost</div>
+          <div class="kpi-value">$<%= Number(result.materialCost).toFixed(2) %></div>
+        </div>
+        <div>
+          <div class="kpi-label">Completion Time</div>
+          <div class="kpi-value"><%= formatDuration(order.completionTime) %></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-4" style="margin-bottom:28px;">
+      <div class="sheet-flat">
+        <div class="kpi-label">Space Utilization</div>
+        <div class="kpi-value"><%= result.spaceUtilization %>%</div>
+        <div class="meta-line" style="font-size:0.78rem;"><%= result.packedArea %> / <%= result.boxArea %> u²</div>
+      </div>
+      <div class="sheet-flat">
+        <div class="kpi-label">Wasted Space</div>
+        <div class="kpi-value"><%= result.wastedSpace %> u²</div>
+        <div class="meta-line" style="font-size:0.78rem;">Box Area − Packed Area</div>
+      </div>
+      <div class="sheet-flat">
+        <div class="kpi-label">Boxes Used</div>
+        <div class="kpi-value"><%= result.boxesUsed %></div>
+        <div class="meta-line" style="font-size:0.78rem;"><%= comparison.selectedBox ? comparison.selectedBox.name : (order.boxUsed || 'Standard') %></div>
+      </div>
+      <div class="sheet-flat">
+        <div class="kpi-label">Smallest Heuristic Box</div>
+        <div class="kpi-value" style="font-size:1.3rem;"><%= smallest ? smallest.name : '—' %></div>
+        <div class="meta-line" style="font-size:0.78rem;"><%= smallest ? smallest.spaceUtilization + '% SU (' + smallest.foundBy + ')' : 'N/A' %></div>
+      </div>
+    </section>
+
+    <% if (safetyIssues.length > 0) { %>
+      <section class="sheet-flat" style="margin-bottom:28px;background:#fef2f2;border-color:#fca5a5;">
+        <h2 class="section-heading" style="color:#991b1b;font-size:1.1rem;">Safety Inspection Notes</h2>
+        <p style="margin:0 0 8px;font-size:0.88rem;color:#7f1d1d;">
+          Unsafe packages are capped at 54 points and 1 star regardless of space utilization.
+        </p>
+        <ul style="margin:0;padding-left:20px;font-size:0.9rem;color:#7f1d1d;">
+          <% safetyIssues.forEach(function(issue) { %>
+            <li><%= issue %></li>
+          <% }); %>
+        </ul>
+      </section>
+    <% } %>
+
+    <section class="sheet" style="margin-bottom:28px;">
+      <h2 class="section-heading">Mathematical Calculations (2D-BPP)</h2>
+      <div class="grid-2" style="gap:14px;">
+        <div class="formula-box">
+          <strong>Space Utilization (SU)</strong><br />
+          SU = (Total Packed Area / Total Box Area) × 100%<br />
+          SU = (<%= result.packedArea %> / <%= result.boxArea %>) × 100% = <strong><%= result.spaceUtilization %>%</strong>
+        </div>
+        <div class="formula-box">
+          <strong>Wasted Space</strong><br />
+          Wasted = Box Area − Total Packed Area<br />
+          Wasted = <%= result.boxArea %> − <%= result.packedArea %> = <strong><%= result.wastedSpace %> u²</strong>
+        </div>
+      </div>
+      <% if (bfd.formula) { %>
+        <div class="formula-box" style="margin-top:12px;">
+          <strong>BFD Candidate Scoring Function:</strong> <%= bfd.formula %>
+        </div>
+      <% } %>
+      <p style="font-size:0.82rem;color:var(--muted);margin:10px 0 0;">
+        <%= comparison.note || 'FFD and BFD are constructive heuristics (not AI) and do not claim global optimality unless SU equals 100% in one box.' %>
+      </p>
+    </section>
+
+    <section class="sheet" style="margin-bottom:28px;">
+      <h2 class="section-heading">Algorithm Comparison (Manual vs FFD vs BFD)</h2>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Strategy</th>
+              <th>Feasible</th>
+              <th>Space Utilization</th>
+              <th>Wasted Space</th>
+              <th>Boxes Used</th>
+              <th>Material Cost</th>
+              <th>Optimality Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% [
+              { label: 'Submitted (' + (manual.algorithm || result.algorithmUsed) + ')', row: manual },
+              { label: 'First Fit Decreasing (FFD)', row: ffd },
+              { label: 'Best Fit Decreasing (BFD)', row: bfd },
+            ].forEach(function(entry) { const r = entry.row || {}; %>
+              <tr>
+                <td><strong><%= entry.label %></strong></td>
+                <td class="<%= r.feasible ? 'status-text-ok' : 'status-text-bad' %>"><%= r.feasible ? 'Feasible' : 'Infeasible' %></td>
+                <td class="mono"><%= r.spaceUtilization ?? 0 %>%</td>
+                <td class="mono"><%= r.wastedSpace ?? 0 %> u²</td>
+                <td class="mono"><%= r.boxesUsed ?? 1 %></td>
+                <td class="mono">$<%= Number(r.materialCost ?? 0).toFixed(2) %></td>
+                <td style="font-size:0.82rem;color:var(--muted);"><%= r.isProvenOptimal ? 'Proven optimal (100%)' : 'Heuristic / unproved' %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3" style="margin-top:20px;" id="planVisuals"></div>
+    </section>
+
+    <section class="sheet-flat">
+      <h2 class="section-heading">Packed Products (<%= order.products.length %>)</h2>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Dimensions</th>
+              <th>Area</th>
+              <th>Weight</th>
+              <th>Position (x, y)</th>
+              <th>Rotation</th>
+              <th>Protection</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% order.products.forEach(function(p) { %>
+              <tr>
+                <td><strong><%= p.name %></strong><%= p.isFolded ? ' (Folded)' : '' %></td>
+                <td style="text-transform:capitalize;"><%= String(p.category).replace('_', ' ') %></td>
+                <td class="mono"><%= p.width %>×<%= p.height %></td>
+                <td class="mono"><%= p.width * p.height %> u²</td>
+                <td class="mono"><%= p.weight %> kg</td>
+                <td class="mono">(<%= p.posX ?? '—' %>, <%= p.posY ?? '—' %>)</td>
+                <td class="mono"><%= p.rotation %>°</td>
+                <td style="font-size:0.84rem;color:var(--muted);">
+                  <%= [p.isWrapped ? 'Bubble wrapped' : null, p.isSealed ? 'Leak sealed' : null].filter(Boolean).join(', ') || 'Standard' %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <script type="application/json" id="resultsData"><%- safeJson({ comparison, products: order.products, algorithmUsed: result.algorithmUsed }) %></script>
+    <script type="module">
+      const raw = document.getElementById('resultsData');
+      const container = document.getElementById('planVisuals');
+      if (raw && container) {
+        const { comparison, algorithmUsed } = JSON.parse(raw.textContent);
+        const palette = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4', '#ef4444', '#84cc16', '#f97316'];
+        const plans = [
+          { title: `Submitted (${algorithmUsed})`, data: comparison.manual },
+          { title: 'FFD Layout', data: comparison.ffd },
+          { title: 'BFD Layout', data: comparison.bfd },
+        ];
+        const cell = 32;
+        plans.forEach((plan) => {
+          const d = plan.data;
+          if (!d || !d.boxWidth) return;
+          const wrap = document.createElement('div');
+          wrap.style.textAlign = 'center';
+          const h = document.createElement('div');
+          h.style.fontWeight = '700';
+          h.style.fontSize = '0.88rem';
+          h.textContent = `${plan.title} · ${d.spaceUtilization}%`;
+          wrap.appendChild(h);
+
+          const w = d.boxWidth * cell;
+          const ht = d.boxHeight * cell;
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', `0 0 ${w} ${ht}`);
+          svg.setAttribute('class', 'mini-plan-svg');
+
+          // Grid lines
+          for (let gx = 1; gx < d.boxWidth; gx++) {
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', gx * cell); line.setAttribute('y1', 0);
+            line.setAttribute('x2', gx * cell); line.setAttribute('y2', ht);
+            line.setAttribute('stroke', 'rgba(38,30,24,0.2)');
+            svg.appendChild(line);
+          }
+          for (let gy = 1; gy < d.boxHeight; gy++) {
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', 0); line.setAttribute('y1', gy * cell);
+            line.setAttribute('x2', w); line.setAttribute('y2', gy * cell);
+            line.setAttribute('stroke', 'rgba(38,30,24,0.2)');
+            svg.appendChild(line);
+          }
+
+          (d.placements || []).forEach((p, idx) => {
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', p.x * cell + 2);
+            rect.setAttribute('y', p.y * cell + 2);
+            rect.setAttribute('width', p.width * cell - 4);
+            rect.setAttribute('height', p.height * cell - 4);
+            rect.setAttribute('rx', 4);
+            rect.setAttribute('fill', palette[idx % palette.length]);
+            rect.setAttribute('fill-opacity', '0.85');
+            rect.setAttribute('stroke', '#261e18');
+            rect.setAttribute('stroke-width', '2');
+            svg.appendChild(rect);
+
+            const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            txt.setAttribute('x', p.x * cell + (p.width * cell) / 2);
+            txt.setAttribute('y', p.y * cell + (p.height * cell) / 2 + 3);
+            txt.setAttribute('text-anchor', 'middle');
+            txt.setAttribute('font-size', '9');
+            txt.setAttribute('font-weight', '700');
+            txt.setAttribute('fill', '#fff');
+            txt.textContent = `${p.width}×${p.height}`;
+            svg.appendChild(txt);
+          });
+
+          wrap.appendChild(svg);
+          container.appendChild(wrap);
+        });
+      }
+    </script>
+  <% } %>
+</div>

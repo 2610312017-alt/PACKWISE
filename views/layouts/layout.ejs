@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <meta name="description" content="PackWise: The Packing Depot — 2D packaging simulation, 2D-BPP space optimization, and warehouse management game." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/main.css" />
+  </head>
+  <body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %> <%= user && user.settings && user.settings.reducedMotion ? 'reduced-motion' : '' %>" data-state="<%= typeof bodyClass !== 'undefined' && String(bodyClass).includes('page-home') ? 'title' : (typeof bodyClass !== 'undefined' && String(bodyClass).includes('page-game') ? 'playing' : 'page') %>">
+    <% if (typeof bodyClass === 'undefined' || !String(bodyClass).includes('page-home')) { %>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="brand-link">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="8" width="26" height="20" rx="4" fill="#e9c599" stroke="#261e18" stroke-width="2.5"/>
+              <path d="M3 13 L10 5 H22 L29 13" fill="#d6a976" stroke="#261e18" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="12" y="8" width="8" height="10" fill="#f7e09e" stroke="#261e18" stroke-width="1.8"/>
+            </svg>
+          </span>
+          PackWise
+        </a>
+
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="/" class="nav-link <%= activeNav === 'home' ? 'is-active' : '' %>">Home</a>
+          <a href="/play" class="nav-link <%= activeNav === 'play' ? 'is-active' : '' %>">Play</a>
+          <a href="/clothing" class="nav-link <%= activeNav === 'clothing' ? 'is-active' : '' %>">Clothing Shop</a>
+          <a href="/warehouse" class="nav-link <%= activeNav === 'warehouse' ? 'is-active' : '' %>">My Warehouse</a>
+          <a href="/upgrades" class="nav-link <%= activeNav === 'upgrades' ? 'is-active' : '' %>">Upgrades</a>
+          <a href="/statistics" class="nav-link <%= activeNav === 'statistics' ? 'is-active' : '' %>">Statistics</a>
+          <a href="/settings" class="nav-link <%= activeNav === 'settings' ? 'is-active' : '' %>">Settings</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="/play" class="btn btn-primary btn-sm"><%= activeNav === 'play' ? 'New Shift' : 'Start Packing' %></a>
+          <button type="button" class="menu-toggle" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+        <a href="/" class="<%= activeNav === 'home' ? 'is-active' : '' %>">Home</a>
+        <a href="/play" class="<%= activeNav === 'play' ? 'is-active' : '' %>">Play</a>
+        <a href="/clothing" class="<%= activeNav === 'clothing' ? 'is-active' : '' %>">Clothing Shop</a>
+        <a href="/warehouse" class="<%= activeNav === 'warehouse' ? 'is-active' : '' %>">My Warehouse</a>
+        <a href="/upgrades" class="<%= activeNav === 'upgrades' ? 'is-active' : '' %>">Upgrades</a>
+        <a href="/statistics" class="<%= activeNav === 'statistics' ? 'is-active' : '' %>">Statistics</a>
+        <a href="/settings" class="<%= activeNav === 'settings' ? 'is-active' : '' %>">Settings</a>
+      </nav>
+    </header>
+    <% } %>
+
+    <main>
+      <%- body %>
+    </main>
+
+    <% if (typeof bodyClass === 'undefined' || !String(bodyClass).includes('page-game')) { %>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>PackWise: The Packing Depot · Teknik Industri UPN “Veteran” Jakarta</span>
+        <div class="footer-links">
+          <a href="/results">Latest Report</a>
+          <a href="/warehouse">Order Manager</a>
+          <a href="/settings">Settings</a>
+        </div>
+      </div>
+    </footer>
+    <% } %>
+
+    <script>
+      (function () {
+        const btn = document.getElementById('mobileMenuBtn');
+        const nav = document.getElementById('mobileNav');
+        if (btn && nav) {
+          btn.addEventListener('click', function () {
+            const open = nav.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', String(open));
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

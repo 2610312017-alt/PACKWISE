@@ -1,0 +1,137 @@
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Settings</h1>
+      <p class="page-subtitle">Update your depot operator profile, workbench preferences, and asynchronous server configuration file.</p>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:28px;">
+    <section class="sheet">
+      <h2 class="section-heading">Operator Profile &amp; Preferences</h2>
+      <form id="profileForm" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field">
+          <label for="username">Operator Name</label>
+          <input class="input" id="username" maxlength="40" value="<%= user.username %>" required />
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="soundEnabled" <%= user.settings.soundEnabled ? 'checked' : '' %> />
+          Enable Web Audio sound effects
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="showGridCoords" <%= user.settings.showGridCoords ? 'checked' : '' %> />
+          Show (x, y) grid coordinates inside packing box
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="showCollisionHints" <%= user.settings.showCollisionHints ? 'checked' : '' %> />
+          Show live placement warning reasons
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="reducedMotion" <%= user.settings.reducedMotion ? 'checked' : '' %> />
+          Reduce animations and conveyor motion
+        </label>
+        <div>
+          <button type="submit" class="btn btn-primary">Save Preferences</button>
+          <p class="inline-feedback" id="profileFb"></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="sheet">
+      <h2 class="section-heading">Async Config (data/config.json)</h2>
+      <p style="color:var(--muted);font-size:0.88rem;margin:0 0 14px;">
+        Read and updated via Node.js <code class="mono">fs/promises</code> with async/await.
+      </p>
+      <form id="configForm" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field">
+          <label for="defaultAlgorithm">Default Comparison Highlight</label>
+          <select class="select" id="defaultAlgorithm">
+            <option value="Manual" <%= config.defaultAlgorithm === 'Manual' ? 'selected' : '' %>>Manual</option>
+            <option value="FFD" <%= config.defaultAlgorithm === 'FFD' ? 'selected' : '' %>>FFD</option>
+            <option value="BFD" <%= config.defaultAlgorithm === 'BFD' ? 'selected' : '' %>>BFD</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="autoExportReports" <%= config.autoExportReports !== false ? 'checked' : '' %> />
+          Auto-write JSON packing report on every completed order
+        </label>
+        <div>
+          <button type="submit" class="btn">Update config.json</button>
+          <p class="inline-feedback" id="configFb"></p>
+        </div>
+      </form>
+      <pre class="formula-box" id="configPreview" style="margin-top:14px;font-size:0.78rem;"><%= JSON.stringify(config, null, 2) %></pre>
+    </section>
+  </div>
+
+  <section class="sheet-flat" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+    <div>
+      <strong>Reset Campaign Progress</strong>
+      <p style="margin:4px 0 0;font-size:0.86rem;color:var(--muted);">Restores starting balance ($475), Level 1, default stock, and starter orders.</p>
+    </div>
+    <button type="button" class="btn btn-danger" id="btnReset">Reset Progress</button>
+  </section>
+</div>
+
+<script type="module">
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/user', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('username').value,
+        settings: {
+          soundEnabled: document.getElementById('soundEnabled').checked,
+          showGridCoords: document.getElementById('showGridCoords').checked,
+          showCollisionHints: document.getElementById('showCollisionHints').checked,
+          reducedMotion: document.getElementById('reducedMotion').checked,
+        },
+      }),
+    });
+    const fb = document.getElementById('profileFb');
+    if (res.ok) {
+      fb.className = 'inline-feedback ok';
+      fb.textContent = 'Preferences saved to database.';
+      document.body.classList.toggle('reduced-motion', document.getElementById('reducedMotion').checked);
+    } else {
+      fb.className = 'inline-feedback err';
+      fb.textContent = 'Could not save preferences.';
+    }
+  });
+
+  document.getElementById('configForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/config', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        defaultAlgorithm: document.getElementById('defaultAlgorithm').value,
+        autoExportReports: document.getElementById('autoExportReports').checked,
+      }),
+    });
+    const json = await res.json();
+    const fb = document.getElementById('configFb');
+    if (res.ok) {
+      fb.className = 'inline-feedback ok';
+      fb.textContent = 'Updated data/config.json asynchronously.';
+      document.getElementById('configPreview').textContent = JSON.stringify(json.config, null, 2);
+    } else {
+      fb.className = 'inline-feedback err';
+      fb.textContent = 'Failed to update config.';
+    }
+  });
+
+  const resetBtn = document.getElementById('btnReset');
+  let armed = false;
+  resetBtn.addEventListener('click', async () => {
+    if (!armed) {
+      armed = true;
+      resetBtn.textContent = 'Click again to confirm reset';
+      setTimeout(() => { armed = false; resetBtn.textContent = 'Reset Progress'; }, 4000);
+      return;
+    }
+    const res = await fetch('/api/user/reset', { method: 'POST' });
+    if (res.ok) window.location.href = '/';
+  });
+</script>

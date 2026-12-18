@@ -1,0 +1,133 @@
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Statistics &amp; Reports</h1>
+      <p class="page-subtitle">Lifetime packing performance queried from Sequelize, plus order history exports written asynchronously via Node.js fs/promises.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-sm export-btn" data-format="json">Export History JSON</button>
+      <button type="button" class="btn btn-sm btn-primary export-btn" data-format="csv">Export History CSV</button>
+    </div>
+  </div>
+  <p class="inline-feedback" id="exportFeedback"></p>
+
+  <section class="grid-4" style="margin-bottom:28px;">
+    <div class="sheet-flat"><div class="kpi-label">Orders Completed</div><div class="kpi-value"><%= stats.totalOrders %></div></div>
+    <div class="sheet-flat"><div class="kpi-label">Total Earnings</div><div class="kpi-value">$<%= stats.totalEarnings %></div></div>
+    <div class="sheet-flat"><div class="kpi-label">Avg Space Utilization</div><div class="kpi-value"><%= stats.avgSpaceUtilization %>%</div></div>
+    <div class="sheet-flat"><div class="kpi-label">Best Packing Score</div><div class="kpi-value"><%= stats.bestScore %> / 100</div></div>
+    <div class="sheet-flat"><div class="kpi-label">Total Wasted Space</div><div class="kpi-value"><%= stats.totalWastedSpace %> u²</div></div>
+    <div class="sheet-flat"><div class="kpi-label">Avg Completion Time</div><div class="kpi-value"><%= formatDuration(stats.avgCompletionTime) %></div></div>
+    <div class="sheet-flat"><div class="kpi-label">Unsafe Orders</div><div class="kpi-value"><%= stats.unsafeOrders %></div></div>
+    <div class="sheet-flat"><div class="kpi-label">Safe Delivery Rate</div><div class="kpi-value"><%= stats.safeRate %>%</div></div>
+  </section>
+
+  <section class="grid-2" style="margin-bottom:28px;">
+    <div class="sheet">
+      <h2 class="section-heading">Most Frequently Packed Products</h2>
+      <% if (!stats.topProducts.length) { %>
+        <p style="color:var(--muted);">Pack your first order to see product frequencies.</p>
+      <% } else {
+        const maxCount = stats.topProducts[0].count || 1;
+        stats.topProducts.forEach(function(item) {
+          const pct = Math.round((item.count / maxCount) * 100);
+      %>
+        <div class="bar-row">
+          <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= item.name %></span>
+          <div class="bar-track"><div class="bar-fill" style="width:<%= pct %>%;"></div></div>
+          <span class="mono" style="text-align:right;font-weight:700;"><%= item.count %></span>
+        </div>
+      <% }); } %>
+    </div>
+
+    <div class="sheet">
+      <h2 class="section-heading">Saved Report Files (/reports)</h2>
+      <% if (!reports.length) { %>
+        <p style="color:var(--muted);font-size:0.9rem;">No exported files yet. Complete an order or click Export History above to generate reports via fs/promises.</p>
+      <% } else { %>
+        <div class="data-table-wrap" style="max-height:240px;overflow-y:auto;">
+          <table class="data-table">
+            <thead><tr><th>Filename</th><th>Format</th><th>Size</th><th></th></tr></thead>
+            <tbody>
+              <% reports.forEach(function(f) { %>
+                <tr>
+                  <td class="mono" style="font-size:0.78rem;"><%= f.filename %></td>
+                  <td><%= f.format %></td>
+                  <td class="mono" style="font-size:0.8rem;"><%= f.sizeBytes %> B</td>
+                  <td><a href="/api/reports/<%= encodeURIComponent(f.filename) %>" class="btn btn-sm btn-ghost">Download</a></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <h2 class="section-heading">Completed Order History</h2>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Mode</th>
+            <th>Box</th>
+            <th>SU %</th>
+            <th>Wasted</th>
+            <th>Score</th>
+            <th>Stars</th>
+            <th>Safety</th>
+            <th>Earnings</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!stats.recentOrders.length) { %>
+            <tr><td colspan="11" style="text-align:center;color:var(--muted);padding:24px;">No completed orders yet.</td></tr>
+          <% } else { stats.recentOrders.forEach(function(o) { const r = o.packingResult || {}; %>
+            <tr>
+              <td class="mono"><strong>#<%= o.orderCode %></strong></td>
+              <td><%= o.customerName %></td>
+              <td><%= o.gameMode === 'clothing' ? 'Clothing' : 'Depot' %></td>
+              <td style="text-transform:capitalize;"><%= String(o.boxUsed || '—').replace('_', ' ') %></td>
+              <td class="mono"><%= r.spaceUtilization ?? 0 %>%</td>
+              <td class="mono"><%= r.wastedSpace ?? 0 %> u²</td>
+              <td class="mono"><%= r.performanceScore ?? 0 %></td>
+              <td class="star-row" style="font-size:0.9rem;">
+                <% for (let s = 1; s <= 3; s++) { %><span class="<%= s <= (r.starRating || 0) ? 'star-on' : 'star-off' %>">&#9733;</span><% } %>
+              </td>
+              <td class="<%= r.isSafe ? 'status-text-ok' : 'status-text-bad' %>"><%= r.isSafe ? 'Safe' : 'Unsafe' %></td>
+              <td class="mono">+$<%= o.totalEarnings %></td>
+              <td><a href="/results/<%= o.id %>" class="btn btn-sm">Inspect</a></td>
+            </tr>
+          <% }); } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  const fb = document.getElementById('exportFeedback');
+  document.querySelectorAll('.export-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const format = btn.dataset.format;
+      const res = await fetch('/api/reports/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ format }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        fb.className = 'inline-feedback err';
+        fb.textContent = json.error || 'Export failed.';
+        return;
+      }
+      fb.className = 'inline-feedback ok';
+      fb.textContent = `Saved ${json.filename} to /reports. Downloading now...`;
+      window.location.href = json.downloadUrl;
+    });
+  });
+</script>

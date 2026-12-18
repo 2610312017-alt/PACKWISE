@@ -1,0 +1,1134 @@
+# PACKWISE: THE PACKING DEPOT
+## 2D Packaging Simulation, Space Optimization & Warehouse Management Game
+
+### PROJECT MASTER PROMPT
+
+Act as a senior full-stack JavaScript developer, professional 2D game designer, UI/UX designer, and Industrial Engineering academic supervisor.
+
+Build a complete, fully functional, polished browser-based simulation game called:
+
+**PACKWISE: THE PACKING DEPOT**
+
+A 2D Packaging Simulation, Space Optimization, and Warehouse Management Game developed as a final project for the Logika Pemrograman course.
+
+The project combines:
+- Interactive packaging simulation.
+- 2D Bin Packing Problem (2D-BPP).
+- Mathematical optimization algorithms.
+- Object-Oriented Programming (OOP).
+- Node.js backend development.
+- Asynchronous programming.
+- EJS frontend rendering.
+- Sequelize ORM and relational databases.
+- AI-assisted software development.
+
+The final product must feel like a real indie browser management game, not a generic business dashboard or a static academic demonstration.
+
+---
+
+# PART 1 — GAME CONCEPT & VISUAL DIRECTION
+
+## 1.1 Game Overview
+
+The player owns a small packaging and delivery business.
+
+Customers arrive with different orders containing multiple products. The player must package these products safely, efficiently, and economically while managing time, materials, business upgrades, and customer satisfaction.
+
+The central gameplay revolves around selecting appropriate cardboard boxes, arranging products, rotating items, protecting fragile objects, optimizing available space, and completing deliveries.
+
+The game should combine satisfying packaging interactions with meaningful Industrial Engineering concepts.
+
+## 1.2 STRICT 2D REQUIREMENT
+
+This must be a TRUE 2D game, NOT 3D.
+
+Use a top-down or slightly angled 2D perspective with:
+- Flat illustrations.
+- Colorful environments.
+- Grid-based packing areas.
+- Illustrated objects.
+- Expressive animations.
+- Rounded UI components.
+- Smooth transitions.
+- Visually satisfying interactions.
+
+Do not use 3D models, 3D rendering, WebGL-based 3D environments, or unnecessary three-dimensional perspectives.
+
+## 1.3 IMPORTANT: DIVERSE AND RECOGNIZABLE PRODUCT ILLUSTRATIONS
+
+This is one of the most important visual requirements.
+
+The game must NOT display products as nothing more than colored rectangles, circles, squares, or generic geometric shapes.
+
+Every product must have a recognizable illustrated appearance, silhouette, proportions, colors, and visual identity.
+
+Examples of products:
+
+**PLUSH & TOYS**
+- Teddy bears with recognizable ears, faces, arms, and legs.
+- Stuffed rabbits.
+- Plush cats.
+- Toy cars.
+- Dolls.
+- Building blocks.
+- Small figurines.
+
+**CANDY & SWEETS**
+- Wrapped candies.
+- Lollipops.
+- Chocolate bars.
+- Donuts.
+- Cupcakes.
+- Candy canes.
+- Cookie boxes.
+
+**CLOTHING & FASHION**
+- Folded T-shirts.
+- Hoodies.
+- Sneakers.
+- Shoes.
+- Hats.
+- Handbags.
+- Socks.
+
+**BOOKS & STATIONERY**
+- Books with visible covers and spines.
+- Notebooks.
+- Magazines.
+- Pencil cases.
+- Stationery sets.
+
+**ELECTRONICS**
+- Headphones.
+- Smartphones.
+- Gaming controllers.
+- Small speakers.
+- Cameras.
+- Computer accessories.
+
+**HOUSEHOLD & SPECIAL PRODUCTS**
+- Bottles with recognizable necks and caps.
+- Jars.
+- Mugs.
+- Glassware.
+- Decorative objects.
+- Irregularly shaped merchandise.
+
+Use custom SVG illustrations, CSS illustrations, Canvas drawings, or appropriate 2D image assets.
+
+Each item should have its own visual identity.
+
+### Separate Visual and Mathematical Representations
+
+Every product must have two separate representations:
+
+1. Visual Asset:
+   - Actual illustrated product.
+   - Recognizable silhouette.
+   - Individual colors and details.
+   - Appropriate proportions.
+
+2. Collision Boundary:
+   - Mathematical rectangle or polygon.
+   - Used for collision detection.
+   - Used for grid snapping.
+   - Used for position validation.
+   - Used for area calculations.
+
+The visual asset and collision boundary must remain synchronized during dragging, rotation, and placement.
+
+Geometric shapes are allowed internally for mathematical calculations but must not replace the actual product illustrations.
+
+---
+
+# PART 2 — CORE GAMEPLAY
+
+## 2.1 Main Packaging Mechanics
+
+Players must be able to:
+
+1. Drag and drop products into cardboard boxes.
+2. Rotate products in 90-degree increments.
+3. Rearrange products freely.
+4. Prevent products from overlapping.
+5. Keep products within box boundaries.
+6. Fill empty spaces efficiently.
+7. Wrap fragile products.
+8. Add protective fillers.
+9. Select appropriate box sizes.
+10. Apply packing tape.
+11. Apply shipping labels.
+12. Stamp completed packages.
+13. Complete orders before the timer runs out.
+
+Provide satisfying visual feedback for:
+- Successful placement.
+- Invalid placement.
+- Product rotation.
+- Collision detection.
+- Bubble wrapping.
+- Packaging completion.
+- Successful delivery.
+
+Products should visually move with the mouse or touch pointer.
+
+Include clear placement indicators:
+- Green for valid placement.
+- Red for invalid placement.
+- Visual highlighting for selected products.
+
+## 2.2 Order Workflow
+
+Each order should follow this sequence:
+
+1. Customer arrives.
+2. Order information is displayed.
+3. Player inspects products and dimensions.
+4. Player chooses a suitable cardboard box.
+5. Products are arranged inside the box.
+6. Fragile products are protected.
+7. Empty spaces are filled when necessary.
+8. Player closes the package using tape.
+9. Shipping label and stamp are applied.
+10. Package is delivered.
+11. Performance is calculated.
+12. Player receives payment and rewards.
+
+The packaging process must be interactive rather than automated entirely by the system.
+
+---
+
+# PART 3 — GAME MODES
+
+## 3.1 PARCEL DEPOT
+
+The primary game mode.
+
+Customers provide orders containing different combinations of products.
+
+Gameplay includes:
+- Inspecting customer orders.
+- Selecting cardboard boxes.
+- Dragging products into the packing grid.
+- Rotating and rearranging products.
+- Using protective packaging.
+- Completing packaging tasks.
+- Delivering packages.
+- Earning money and experience points.
+
+Introduce progressively more difficult customer orders.
+
+## 3.2 CLOTHING SHOP
+
+A separate clothing-related business mode.
+
+Players manage clothing orders and prepare them for shipment.
+
+Activities:
+- Selecting clothing products.
+- Folding and arranging garments.
+- Choosing packaging materials.
+- Adding tissue paper.
+- Applying personal stickers.
+- Customizing packaging styles.
+- Preparing clothing orders.
+
+Use the same core packaging and space optimization mechanics while providing a distinct visual atmosphere.
+
+## 3.3 SMALLER BOX, BIGGER PAY
+
+Introduce an economic reward system.
+
+Smaller and more efficiently selected boxes earn higher packaging efficiency bonuses, provided every product fits safely.
+
+Reward players for:
+- High space utilization.
+- Low packaging material usage.
+- Appropriate box selection.
+- No overlapping products.
+- Safe placement of fragile products.
+- Fast order completion.
+
+Do not reward players for choosing boxes that are too small or cause product damage.
+
+The system should balance space utilization, safety, material costs, and completion time.
+
+---
+
+# PART 4 — PRODUCT HANDLING SYSTEM
+
+Introduce different product categories with specific packaging requirements.
+
+## 4.1 NORMAL
+
+- Standard products.
+- Can be rotated freely when permitted.
+- Must remain within box boundaries.
+
+## 4.2 FRAGILE
+
+- Requires bubble wrap or protective packaging.
+- Must follow safety requirements.
+- Must be checked before the package can be sealed.
+
+## 4.3 HEAVY
+
+- Has specific weight restrictions.
+- Should generally be positioned at the bottom.
+- Requires proper weight distribution.
+- Must not exceed the box's maximum weight capacity.
+
+## 4.4 LIQUID
+
+- Requires upright positioning.
+- Requires leak protection.
+- Cannot be rotated into invalid orientations.
+- Must use suitable protective materials.
+
+## 4.5 LIVE PETS
+
+Special orders involving live animals.
+
+Requirements:
+- Dedicated animal carriers.
+- Appropriate ventilation.
+- Safe handling.
+- Suitable space and environmental conditions.
+
+Never place live animals inside ordinary cardboard boxes.
+
+These orders should use a separate carrier-based packaging mechanic rather than ordinary parcel packaging.
+
+## 4.6 Product Data
+
+Every product must contain:
+
+- Product ID.
+- Product name.
+- Width.
+- Height.
+- Area.
+- Weight.
+- Category.
+- Rotation possibility.
+- Rotation restrictions.
+- Handling requirements.
+- Visual asset reference.
+- Packaging requirements.
+
+---
+
+# PART 5 — RARE CUSTOMERS & SPECIAL ORDERS
+
+Introduce randomized customer events and special orders.
+
+## 5.1 Customer Rarity
+
+Five customer rarity levels:
+
+1. Common.
+2. Uncommon.
+3. Rare.
+4. Epic.
+5. Legendary.
+
+Higher rarity customers should provide:
+- Unusual products.
+- Special item shapes.
+- Premium packaging requests.
+- More difficult orders.
+- Higher-value rewards.
+
+## 5.2 Legendary Orders
+
+Legendary customers must be visually distinctive.
+
+Include:
+- Special character illustrations.
+- Unique entrance animations.
+- Premium product combinations.
+- Exclusive packaging requirements.
+- Special rewards.
+- Unique completion effects.
+
+Random events should add variety without making the game unfair.
+
+---
+
+# PART 6 — INDUSTRIAL ENGINEERING MATHEMATICAL OPTIMIZATION
+
+This section is academically essential.
+
+Implement a real mathematical packing system based on the **2D Bin Packing Problem (2D-BPP)**.
+
+The algorithms must run in actual JavaScript code.
+
+Displaying formulas without implementing their calculations is not sufficient.
+
+## 6.1 Product Parameters
+
+Each product has:
+- Width (w).
+- Height (h).
+- Area (A).
+- Rotation possibility.
+- Position coordinates (x, y).
+- Weight.
+- Handling constraints.
+
+Product area:
+
+A = w × h
+
+When rotation is allowed, the product may switch dimensions:
+
+w' = h
+
+h' = w
+
+Rotation is restricted to 90-degree increments.
+
+## 6.2 Box Parameters
+
+Each box has:
+- Width.
+- Height.
+- Total area.
+- Maximum weight capacity.
+- Packaging material cost.
+- Box size category.
+
+Box area:
+
+A_box = W_box × H_box
+
+## 6.3 Mathematical Constraints
+
+The packing system must enforce:
+
+**Boundary Constraint**
+Every product must remain inside the box.
+
+0 ≤ x_i
+
+0 ≤ y_i
+
+x_i + w_i ≤ W_box
+
+y_i + h_i ≤ H_box
+
+**Non-overlapping Constraint**
+
+Two products cannot occupy the same physical area.
+
+Implement actual rectangle or polygon collision detection.
+
+**Rotation Constraint**
+
+Products may rotate only in 90-degree increments when permitted.
+
+**Weight Constraint**
+
+Total packed weight must not exceed the maximum box capacity.
+
+**Handling Constraints**
+
+Fragile, heavy, liquid, and special products must follow their respective packaging requirements.
+
+**Completion Constraint**
+
+Every required product must be successfully packed before the order can be completed.
+
+## 6.4 Space Utilization
+
+Implement:
+
+SU = (Total Area of Packed Items / Total Box Area) × 100%
+
+Update the result in real time.
+
+## 6.5 Wasted Space
+
+Wasted Space = Box Area - Total Area of Packed Items
+
+## 6.6 Packing Algorithms
+
+Implement three selectable strategies.
+
+### A. First Fit Decreasing (FFD)
+
+1. Sort products by decreasing area.
+2. Select the next product.
+3. Search for the first feasible placement.
+4. Test permitted orientations.
+5. Check boundary and collision constraints.
+6. Place the product if valid.
+7. Continue until all products are processed or no feasible placement remains.
+
+### B. Best Fit Decreasing (BFD)
+
+1. Sort products by decreasing area.
+2. Generate feasible placement candidates.
+3. Evaluate the remaining space or placement score for each candidate.
+4. Select the best feasible candidate.
+5. Place the product.
+6. Continue until all products are processed or no feasible placement remains.
+
+Define the candidate scoring function clearly and consistently.
+
+### C. Manual Player Arrangement
+
+Allow players to arrange products independently using drag-and-drop.
+
+Validate every placement using the same mathematical constraints.
+
+## 6.7 Algorithm Comparison
+
+Provide a comparison system showing:
+
+- FFD space utilization.
+- BFD space utilization.
+- Manual arrangement space utilization.
+- Wasted space.
+- Packaging material cost.
+- Number of boxes used.
+- Packing feasibility.
+
+Allow players to compare their manual performance with algorithm-generated solutions.
+
+Do not claim an arrangement is globally optimal unless the algorithm actually proves optimality.
+
+---
+
+# PART 7 — SCORING AND REWARD SYSTEM
+
+After each completed order, display:
+
+1. Space utilization percentage.
+2. Wasted space.
+3. Number of boxes used.
+4. Packaging material cost.
+5. Completion time.
+6. Fragile product safety status.
+7. Total earnings.
+8. Efficiency bonus.
+9. Final performance score.
+10. Star rating.
+
+Provide one to three stars based on performance.
+
+The scoring system must balance:
+- Space utilization.
+- Safety.
+- Packaging costs.
+- Completion speed.
+- Correct box selection.
+
+An unsafe package must not receive a high performance score merely because its space utilization is high.
+
+Display an animated order completion report.
+
+---
+
+# PART 8 — LEVEL PROGRESSION
+
+Create eight progressively challenging levels.
+
+**LEVEL 1 — Beginner Packer**
+- Simple rectangular products.
+- One available box.
+- Basic drag-and-drop.
+
+**LEVEL 2 — Smart Arrangement**
+- More products.
+- Different dimensions.
+- Rotation mechanics.
+
+**LEVEL 3 — Fragile Orders**
+- Fragile products.
+- Bubble wrap.
+- Protective materials.
+
+**LEVEL 4 — Limited Space**
+- Multiple box sizes.
+- Space optimization.
+- Smaller Box, Bigger Pay.
+
+**LEVEL 5 — Heavy Cargo**
+- Weight restrictions.
+- Weight distribution.
+
+**LEVEL 6 — Time Pressure**
+- Multiple customer orders.
+- Limited completion time.
+
+**LEVEL 7 — Premium Orders**
+- Rare products.
+- Special packaging requests.
+- Rare customers.
+
+**LEVEL 8 — Warehouse Manager**
+- Manage multiple orders.
+- Purchase upgrades.
+- Improve packaging efficiency.
+- Manage business progression.
+
+Unlock levels progressively based on player performance.
+
+Save unlocked levels and player progress.
+
+---
+
+# PART 9 — SHOP MANAGEMENT & WAREHOUSE PROGRESSION
+
+Introduce a business management system.
+
+## 9.1 Currency
+
+Players earn money through completed orders.
+
+Use currency to purchase:
+- Better cardboard boxes.
+- Packaging materials.
+- Warehouse upgrades.
+- Faster equipment.
+- Additional storage.
+- Premium packaging tools.
+
+## 9.2 Warehouse Upgrades
+
+Include:
+- Conveyor belts.
+- Larger storage capacity.
+- Additional packing stations.
+- Improved packaging equipment.
+- Material storage upgrades.
+- Delivery improvements.
+
+## 9.3 Statistics
+
+Track:
+- Total orders completed.
+- Total earnings.
+- Average space utilization.
+- Best packing score.
+- Total wasted space.
+- Average completion time.
+- Number of damaged or unsafe orders.
+- Most frequently used products.
+
+Provide a functional statistics page.
+
+---
+
+# PART 10 — USER INTERFACE & VISUAL DESIGN
+
+## 10.1 Visual Direction
+
+Create a polished 2D indie management game.
+
+Use:
+- Colorful but balanced palette.
+- Cute expressive illustrations.
+- Recognizable products.
+- Rounded components.
+- Smooth animations.
+- Clear progress indicators.
+- Satisfying reward effects.
+- Consistent typography.
+- Organized layouts.
+
+Avoid generic corporate dashboard aesthetics.
+
+## 10.2 Main Navigation
+
+Provide functional navigation:
+
+1. Home.
+2. Play.
+3. Clothing Shop.
+4. My Warehouse.
+5. Upgrades.
+6. Statistics.
+7. Settings.
+
+## 10.3 Gameplay Layout
+
+**LEFT PANEL — ORDER INFORMATION**
+
+Display:
+- Customer information.
+- Customer rarity.
+- Order list.
+- Product quantities.
+- Handling instructions.
+- Countdown timer.
+
+**CENTER PANEL — PACKING AREA**
+
+Display:
+- Large 2D packing grid.
+- Selected cardboard box.
+- Interactive product placement.
+- Rotation controls.
+- Grid snapping.
+- Collision feedback.
+
+**BOTTOM PANEL — PRODUCT TRAY**
+
+Display:
+- Available products.
+- Actual illustrated product thumbnails.
+- Product dimensions.
+- Weight.
+- Handling categories.
+
+**RIGHT PANEL — EFFICIENCY DASHBOARD**
+
+Display:
+- Space utilization.
+- Wasted space.
+- Packaging cost.
+- Packing progress.
+- Safety status.
+- Selected packing algorithm.
+
+**PACKAGING TOOLBAR**
+
+Include:
+- Bubble wrap.
+- Protective fillers.
+- Packing tape.
+- Shipping labels.
+- Stamps.
+
+Ensure that all main interface elements are functional.
+
+## 10.4 Responsive Design
+
+Support:
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+For mobile devices, adapt the packing area and controls for touch interaction.
+
+---
+
+# PART 11 — MANDATORY LPP ACADEMIC & TECHNICAL REQUIREMENTS
+
+These requirements are mandatory because this project is submitted as a final project for Logika Pemrograman.
+
+Do not omit or replace them with superficial demonstrations.
+
+## 11.1 Required Technology Stack
+
+Use:
+
+**Backend**
+- Node.js.
+- Express.js.
+
+**Frontend**
+- EJS.
+- HTML5.
+- CSS3.
+- Vanilla JavaScript.
+
+**Database**
+- Sequelize ORM.
+- SQLite or MySQL.
+
+**Game Rendering**
+- HTML5 Canvas or SVG.
+- Custom SVG assets or other appropriate 2D illustrations.
+
+The interactive game must remain playable in the browser.
+
+Do not build the entire project as a standalone HTML file without the required Node.js architecture.
+
+## 11.2 Object-Oriented Programming (OOP)
+
+Implement at least two actual JavaScript classes containing properties and methods.
+
+Recommended classes:
+
+**Product**
+- Stores product information.
+- Validates dimensions.
+- Manages rotation.
+- Handles product properties.
+
+**PackingBox**
+- Stores box dimensions.
+- Tracks packed products.
+- Validates boundaries.
+- Calculates available space.
+
+**PackingAlgorithm**
+- Executes FFD and BFD.
+- Evaluates feasible positions.
+- Calculates packing performance.
+
+**Order**
+- Manages customer orders.
+- Tracks product quantities.
+- Validates order completion.
+
+Implement inheritance or polymorphism.
+
+Recommended inheritance:
+
+Product (Parent Class)
+- FragileProduct.
+- HeavyProduct.
+- LiquidProduct.
+
+Each child class must implement specialized behavior through overridden methods where appropriate.
+
+The OOP implementation must be used in actual gameplay, not just displayed in source code or diagrams.
+
+## 11.3 Promise / Async-Await
+
+Implement at least two genuine asynchronous processes.
+
+**Process 1 — Database Operations**
+
+Use Sequelize with async/await for:
+- Retrieving orders.
+- Saving completed orders.
+- Updating player progress.
+- Retrieving packing history.
+
+**Process 2 — File Operations**
+
+Use Node.js fs/promises for:
+- Reading saved configuration files.
+- Writing packing reports.
+- Exporting order history.
+- Saving simulation summaries.
+
+Use proper try/catch error handling.
+
+Both processes must actually run asynchronously.
+
+## 11.4 EJS Frontend
+
+Create at least three functional EJS pages:
+
+**home.ejs**
+- Game introduction.
+- Player information.
+- Main navigation.
+- Start game button.
+
+**game.ejs**
+- Main packaging gameplay.
+- Product tray.
+- Packing grid.
+- Packaging controls.
+- Efficiency information.
+
+**results.ejs**
+- Completed order report.
+- Performance score.
+- Mathematical calculations.
+- Rewards.
+- Algorithm comparison.
+
+Use:
+
+**layout.ejs**
+
+Implement EJS template inheritance so shared navigation, header, and footer remain consistent.
+
+## 11.5 Sequelize ORM & Database
+
+Use Sequelize to manage relational data.
+
+Recommended database models:
+
+**User**
+- id.
+- username.
+- currency.
+- currentLevel.
+- experience.
+
+**Order**
+- id.
+- userId.
+- customerType.
+- orderStatus.
+- totalEarnings.
+- completionTime.
+
+**Product**
+- id.
+- orderId.
+- name.
+- width.
+- height.
+- weight.
+- category.
+- rotationAllowed.
+
+**PackingResult**
+- id.
+- orderId.
+- spaceUtilization.
+- wastedSpace.
+- materialCost.
+- performanceScore.
+- starRating.
+- algorithmUsed.
+
+Implement relationships:
+
+- User hasMany Orders.
+- Order belongsTo User.
+- Order hasMany Products.
+- Product belongsTo Order.
+- Order hasOne PackingResult.
+- PackingResult belongsTo Order.
+
+Implement complete CRUD functionality for at least one model.
+
+CRUD must include:
+- Create.
+- Read.
+- Update.
+- Delete.
+
+Use actual database operations rather than simulated data.
+
+Persist player progress, orders, and packing results through Sequelize.
+
+LocalStorage may be used for temporary frontend state or convenience, but it must not replace the required database implementation.
+
+## 11.6 AI / Modern Technology Integration (CPMK-2)
+
+Use AI-assisted programming tools during development.
+
+Document the actual use of AI for:
+- Code generation.
+- Debugging.
+- Code review.
+- Algorithm implementation assistance.
+- UI development assistance.
+
+Record which AI tools were actually used and what contributions they made.
+
+Do not falsely classify conventional mathematical algorithms such as FFD or BFD as artificial intelligence.
+
+If an AI-powered feature is added inside the application, it must be a genuine working integration and not a decorative AI label.
+
+---
+
+# PART 12 — PROJECT STRUCTURE
+
+Organize the project into clean, logical modules.
+
+Recommended structure:
+
+PACKWISE-THE-PACKING-DEPOT/
+│
+├── src/
+│   ├── config/
+│   │   └── database.js
+│   │
+│   ├── models/
+│   │   ├── User.js
+│   │   ├── Order.js
+│   │   ├── Product.js
+│   │   └── PackingResult.js
+│   │
+│   ├── classes/
+│   │   ├── Product.js
+│   │   ├── FragileProduct.js
+│   │   ├── HeavyProduct.js
+│   │   ├── LiquidProduct.js
+│   │   ├── PackingBox.js
+│   │   ├── PackingAlgorithm.js
+│   │   └── Order.js
+│   │
+│   ├── algorithms/
+│   │   ├── ffd.js
+│   │   ├── bfd.js
+│   │   ├── collision.js
+│   │   ├── validation.js
+│   │   └── optimization.js
+│   │
+│   ├── controllers/
+│   ├── routes/
+│   ├── services/
+│   └── utils/
+│
+├── views/
+│   ├── layouts/
+│   │   └── layout.ejs
+│   ├── home.ejs
+│   ├── game.ejs
+│   └── results.ejs
+│
+├── public/
+│   ├── css/
+│   ├── js/
+│   ├── images/
+│   │   ├── products/
+│   │   ├── customers/
+│   │   └── environment/
+│   └── assets/
+│
+├── data/
+├── reports/
+├── tests/
+├── app.js
+├── package.json
+├── .env.example
+└── README.md
+
+You may adjust the folder structure when technically necessary, but maintain clear separation between backend, frontend, database, game logic, and mathematical algorithms.
+
+---
+
+# PART 13 — TESTING & VALIDATION
+
+The game must be tested to ensure that the mathematical algorithms and gameplay work correctly.
+
+Implement tests for:
+
+1. Product rotation.
+2. Box boundary validation.
+3. Collision detection.
+4. Overlapping prevention.
+5. Space utilization calculations.
+6. Wasted space calculations.
+7. FFD algorithm.
+8. BFD algorithm.
+9. Weight restrictions.
+10. Fragile product requirements.
+11. Order completion validation.
+12. Database CRUD operations.
+13. Asynchronous file operations.
+
+Test edge cases, including:
+- Product larger than the box.
+- Products with identical dimensions.
+- Products that cannot be rotated.
+- Multiple products competing for limited space.
+- Boxes exceeding weight capacity.
+- Incomplete orders.
+- Invalid product placements.
+
+Provide clear feedback when an arrangement is invalid.
+
+The application must not falsely report a failed packing arrangement as successful.
+
+---
+
+# PART 14 — LPP PROJECT DOCUMENTATION
+
+Prepare the application so it can be explained and documented according to the lecturer's requirements.
+
+The report must include:
+
+1. Cover page and team members.
+2. Application description.
+3. Mathematical algorithm explanation (CPMK-1).
+4. FFD and BFD implementation.
+5. Space utilization and wasted space formulas.
+6. OOP class diagram.
+7. Inheritance or polymorphism explanation.
+8. Sequelize implementation.
+9. Database ERD.
+10. Promise / Async-Await implementation.
+11. EJS frontend screenshots.
+12. Algorithm testing and validation.
+13. AI-assisted development documentation.
+14. Conclusion.
+
+Prepare actual screenshots and diagrams from the implemented application, not invented illustrations of nonexistent features.
+
+---
+
+# PART 15 — FINAL DEVELOPMENT INSTRUCTIONS
+
+Follow this implementation priority:
+
+**PRIORITY 1 — FUNCTIONAL CORE GAME**
+- Project setup.
+- Node.js and Express.
+- EJS rendering.
+- Interactive 2D packing area.
+- Recognizable illustrated products.
+- Drag-and-drop.
+- Rotation.
+- Collision detection.
+- Box validation.
+- Space utilization.
+
+**PRIORITY 2 — MATHEMATICAL & ACADEMIC REQUIREMENTS**
+- OOP classes.
+- Inheritance or polymorphism.
+- FFD.
+- BFD.
+- Promise / Async-Await.
+- Sequelize.
+- Relational database.
+- CRUD functionality.
+
+**PRIORITY 3 — GAME PROGRESSION**
+- Orders.
+- Scoring.
+- Levels.
+- Customer rarity.
+- Rewards.
+- Warehouse upgrades.
+- Clothing Shop.
+
+**PRIORITY 4 — POLISH**
+- Animations.
+- Sound effects.
+- Responsive layout.
+- Statistics.
+- Visual effects.
+- Final testing.
+
+## FINAL QUALITY RULES
+
+1. Do not create a static mockup.
+2. Do not use placeholder buttons that do nothing.
+3. Do not replace actual product illustrations with generic geometric shapes.
+4. Do not use 3D graphics.
+5. Do not fake mathematical calculations.
+6. Do not simulate database operations with hardcoded data.
+7. Do not omit any mandatory LPP technical requirement.
+8. Do not claim a feature is implemented unless it actually works.
+9. Ensure all npm dependencies and scripts are correctly configured.
+10. Ensure the application can be installed and started using documented commands.
+11. Include proper error handling.
+12. Test the final application before delivery.
+
+The game must be playable, responsive, visually polished, and technically maintainable.
+
+## FINAL OBJECTIVE
+
+Deliver **PACKWISE: THE PACKING DEPOT** as a complete 2D packaging simulation and optimization game that demonstrates how Industrial Engineering principles can be translated into an engaging interactive browser experience.
+
+The final project must successfully combine:
+
+- Fun packaging gameplay.
+- Diverse and recognizable 2D product illustrations.
+- Actual 2D Bin Packing optimization.
+- Industrial Engineering mathematical concepts.
+- JavaScript OOP.
+- Node.js backend.
+- Promise / Async-Await.
+- EJS template rendering.
+- Sequelize relational database.
+- Functional CRUD operations.
+- AI-assisted development documentation.
+
+**The most important objective is to build a genuinely playable game while satisfying every mandatory requirement of the Logika Pemrograman final project.**

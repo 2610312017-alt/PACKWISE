@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix PackWise: The Packing Depot",
+  "description": "A 2D packaging simulation, space optimization (2D-BPP), and warehouse management game built with Node.js, Express, EJS, and Sequelize.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

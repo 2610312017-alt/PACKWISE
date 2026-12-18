@@ -1,0 +1,68 @@
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Warehouse Upgrades</h1>
+      <p class="page-subtitle">Reinvest shift earnings into permanent equipment upgrades that boost timers, storage capacity, material discounts, and courier payouts.</p>
+    </div>
+    <div style="text-align:right;">
+      <div class="kpi-label">Available Funds</div>
+      <div class="kpi-value" id="upgBalance">$<%= user.currency %></div>
+    </div>
+  </div>
+
+  <p class="inline-feedback" id="upgFeedback" style="margin-bottom:14px;"></p>
+
+  <section class="grid-3">
+    <% upgrades.forEach(function(u) {
+      const tier = user.upgrades[u.id] || 0;
+      const maxed = tier >= u.maxLevel;
+      const price = Math.round(u.baseCost * Math.pow(u.costMultiplier, tier));
+    %>
+      <article class="sheet" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;" data-upgrade-card="<%= u.id %>">
+        <div>
+          <div class="meta-line" style="margin-bottom:6px;">
+            <span><%= u.shortStat %></span>
+            <span class="sep">·</span>
+            <span class="mono" data-tier="<%= u.id %>">Tier <%= tier %> / <%= u.maxLevel %></span>
+          </div>
+          <h2 class="section-heading" style="margin-bottom:6px;"><%= u.name %></h2>
+          <p style="margin:0;color:var(--muted);font-size:0.9rem;"><%= u.effectLabel %></p>
+          <div style="display:flex;gap:6px;margin-top:14px;" data-pips="<%= u.id %>">
+            <% for (let i = 1; i <= u.maxLevel; i++) { %>
+              <span style="flex:1;height:10px;border:2px solid var(--ink);border-radius:4px;background:<%= i <= tier ? 'var(--green)' : 'var(--paper-alt)' %>;"></span>
+            <% } %>
+          </div>
+        </div>
+        <div>
+          <button type="button" class="btn <%= maxed ? '' : 'btn-primary' %> upgrade-buy-btn" style="width:100%;" data-id="<%= u.id %>" <%= maxed ? 'disabled' : '' %>>
+            <%= maxed ? 'Max Tier Reached' : 'Upgrade · $' + price %>
+          </button>
+        </div>
+      </article>
+    <% }); %>
+  </section>
+</div>
+
+<script type="module">
+  const balEl = document.getElementById('upgBalance');
+  const fb = document.getElementById('upgFeedback');
+
+  document.querySelectorAll('.upgrade-buy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id;
+      const res = await fetch('/api/upgrades/buy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ upgradeId: id }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        fb.className = 'inline-feedback err';
+        fb.textContent = json.error || 'Upgrade failed.';
+        return;
+      }
+      balEl.textContent = `$${json.user.currency}`;
+      window.location.reload();
+    });
+  });
+</script>

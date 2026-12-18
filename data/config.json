@@ -1,0 +1,16 @@
+{
+  "appName": "PackWise: The Packing Depot",
+  "course": "Logika Pemrograman",
+  "version": "1.0.0",
+  "startingCurrency": 475,
+  "baseStorageCapacity": 30,
+  "autoExportReports": true,
+  "difficultyMultiplier": 1.0,
+  "defaultAlgorithm": "BFD",
+  "scoringWeights": {
+    "spaceUtilization": 40,
+    "safety": 25,
+    "boxSelection": 20,
+    "speed": 15
+  }
+}

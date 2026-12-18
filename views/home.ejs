@@ -1,0 +1,488 @@
+<%
+  const hasProgress = (stats && stats.totalOrders > 0) || user.currentLevel > 1 || user.dayNumber > 1;
+%>
+<section class="title-stage" id="titleStage" aria-label="PackWise title screen">
+  <!-- Floating illustrated PackWise props framing the monitor bezel -->
+  <div class="title-props-layer" aria-hidden="true">
+    <div class="title-prop prop-tl-back" data-depth="10"><div class="title-prop-inner" data-product-art="donut"></div></div>
+    <div class="title-prop prop-tl-front" data-depth="18"><div class="title-prop-inner" data-product-art="teddy_bear"></div></div>
+
+    <div class="title-prop prop-ml" data-depth="14">
+      <div class="title-prop-inner">
+        <svg viewBox="0 0 130 175" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <polygon points="18,46 66,18 112,40 64,68" fill="#f3d8b6" stroke="#3a2c22" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="18,46 64,68 64,158 18,136" fill="#e6c196" stroke="#3a2c22" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="64,68 112,40 112,130 64,158" fill="#d3a472" stroke="#3a2c22" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="38,34 52,26 98,48 84,56" fill="#f9e6b3" stroke="#3a2c22" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="84,56 98,48 98,74 84,82" fill="#f2d590" stroke="#3a2c22" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="75,88 102,72 102,118 75,134" fill="#fbf3e1" stroke="#3a2c22" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="83" cy="100" r="4" fill="#d7c28e" stroke="#6c5634" stroke-width="1.4"/>
+          <circle cx="93" cy="94" r="4" fill="#e6d3a0" stroke="#6c5634" stroke-width="1.4"/>
+          <circle cx="88" cy="109" r="4.2" fill="#c7b07b" stroke="#6c5634" stroke-width="1.4"/>
+          <circle cx="94" cy="113" r="3.6" fill="#e6d3a0" stroke="#6c5634" stroke-width="1.4"/>
+          <circle cx="81" cy="119" r="3.8" fill="#d7c28e" stroke="#6c5634" stroke-width="1.4"/>
+          <path d="M36 92 C36 86 44 86 44 92 C44 97 38 101 38 101 C38 101 36 97 36 92 Z" fill="#8b5a34"/>
+          <path d="M44 96 C44 91 51 91 51 96 C51 101 46 105 46 105 C46 105 44 101 44 96 Z" fill="#a86f42"/>
+          <line x1="28" y1="118" x2="54" y2="130" stroke="#7d5638" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="28" y1="126" x2="48" y2="135" stroke="#7d5638" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="title-prop prop-bl-back" data-depth="10"><div class="title-prop-inner" data-product-art="chocolate"></div></div>
+    <div class="title-prop prop-bl-front" data-depth="16"><div class="title-prop-inner" data-product-art="cupcake"></div></div>
+
+    <div class="title-prop prop-tc-right" data-depth="15"><div class="title-prop-inner" data-product-art="pet_kitten"></div></div>
+    <div class="title-prop prop-mr" data-depth="16"><div class="title-prop-inner" data-product-art="plush_rabbit"></div></div>
+
+    <div class="title-prop prop-bc-right" data-depth="18">
+      <div class="title-prop-inner">
+        <svg viewBox="0 0 140 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <polygon points="18,44 68,18 122,40 72,66" fill="#fbe3b8" stroke="#3a2c22" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="18,44 72,66 72,104 18,82" fill="#f0c988" stroke="#3a2c22" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="72,66 122,40 122,78 72,104" fill="#dfae66" stroke="#3a2c22" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="40,32 54,25 104,49 90,56" fill="#fff4cf" stroke="#3a2c22" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="90,56 104,49 104,87 90,94" fill="#f7e3a6" stroke="#3a2c22" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="30,60 56,70 56,88 30,78" fill="#fffdf7" stroke="#3a2c22" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="35" y1="68" x2="51" y2="74" stroke="#6c563f" stroke-width="2" stroke-linecap="round"/>
+          <line x1="35" y1="74" x2="46" y2="78" stroke="#9b8167" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="title-prop prop-br-back" data-depth="11"><div class="title-prop-inner" data-product-art="camera"></div></div>
+    <div class="title-prop prop-br-front" data-depth="16"><div class="title-prop-inner" data-product-art="mug"></div></div>
+  </div>
+
+  <!-- Cozy Retro-Cute Cream Desktop Monitor Frame -->
+  <div class="title-monitor-shell">
+    <div class="title-monitor-top" aria-hidden="true">
+      <div class="monitor-top-left">
+        <span class="monitor-lens"></span>
+        <span class="monitor-mark">· × ·</span>
+      </div>
+      <div class="monitor-top-right">
+        <span class="monitor-dot"></span>
+        <span class="monitor-dot is-md"></span>
+        <span class="monitor-dot"></span>
+        <span class="monitor-dot is-tiny"></span>
+      </div>
+    </div>
+
+    <div class="title-monitor-recess">
+      <div class="title-monitor-screen">
+        <!-- Soft-focus blurred in-game packing storefront backdrop -->
+        <div class="title-screen-bg" aria-hidden="true">
+          <div class="bg-sidebar">
+            <span class="bg-cat cat-peach"></span>
+            <span class="bg-cat cat-butter"></span>
+            <span class="bg-cat cat-sky"></span>
+            <span class="bg-cat cat-sage is-active"></span>
+            <span class="bg-cat cat-sky"></span>
+            <span class="bg-cat cat-sand"></span>
+            <span class="bg-cat cat-coral"></span>
+            <span class="bg-cat cat-mint"></span>
+          </div>
+
+          <div class="bg-grid" id="titleBgGrid">
+            <div class="bg-tile"><div class="bg-tile-art" data-product-art="mug"></div><span class="bg-tile-line"></span></div>
+            <div class="bg-tile"><div class="bg-tile-art" data-product-art="donut"></div><span class="bg-tile-line"></span></div>
+            <div class="bg-tile"><div class="bg-tile-art" data-product-art="teddy_bear"></div><span class="bg-tile-line"></span></div>
+            <div class="bg-tile"><div class="bg-tile-art" data-product-art="honey_jar"></div><span class="bg-tile-line"></span></div>
+            <div class="bg-tile"><div class="bg-tile-art" data-product-art="cupcake"></div><span class="bg-tile-line"></span></div>
+            <div class="bg-tile"><div class="bg-tile-art" data-product-art="pet_bunny"></div><span class="bg-tile-line"></span></div>
+          </div>
+
+          <div class="bg-receipt">
+            <div class="bg-receipt-head"></div>
+            <div class="bg-receipt-lines">
+              <span class="w-85"></span>
+              <span class="w-70"></span>
+              <span class="w-90"></span>
+              <span class="w-65"></span>
+              <span class="w-80"></span>
+              <span class="w-75"></span>
+            </div>
+            <div class="bg-receipt-btn"></div>
+          </div>
+        </div>
+
+        <!-- Gentle warm-cream radial scrim keeping logo, credits, and buttons crisp -->
+        <div class="title-screen-scrim" aria-hidden="true"></div>
+
+        <!-- Top-right Settings Icon Button -->
+        <a href="/settings" class="title-settings-btn" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </a>
+
+        <!-- Centered Foreground: Logo -> Team Credits -> 3 Action Buttons -> Quiet Links -->
+        <div class="title-screen-foreground">
+          <div class="title-hero-center">
+            <h1 class="title-logo-heading">
+              <span class="sr-only">PackWise: The Packing Depot</span>
+              <span class="title-logo-wrap" aria-hidden="true">
+                <svg class="title-logo-svg" viewBox="0 0 700 264" xmlns="http://www.w3.org/2000/svg" role="presentation">
+                  <defs>
+                    <g id="packwiseLogoText" text-anchor="middle" font-family="'Fredoka', 'Outfit', system-ui, sans-serif" font-weight="700">
+                      <text x="350" y="128" font-size="118" letter-spacing="-0.5">
+                        <tspan dy="0">P</tspan><tspan dy="5">a</tspan><tspan dy="-4">c</tspan><tspan dy="3">k</tspan><tspan dy="-5">W</tspan><tspan dy="5">i</tspan><tspan dy="-3">s</tspan><tspan dy="2">e</tspan>
+                      </text>
+                      <text x="346" y="206" font-size="56" letter-spacing="0.2">
+                        <tspan dy="0">The </tspan><tspan dy="-3">Packing </tspan><tspan dy="3">Depot</tspan>
+                      </text>
+                    </g>
+                  </defs>
+                  <!-- Extruded warm terracotta drop shadow -->
+                  <use href="#packwiseLogoText" transform="translate(0, 11)" fill="#c9724b" stroke="#c9724b" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>
+                  <!-- Soft peach outer cushion halo -->
+                  <use href="#packwiseLogoText" fill="#f6b28f" stroke="#f6b28f" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>
+                  <!-- Mid warm coral-orange border -->
+                  <use href="#packwiseLogoText" fill="#de6e42" stroke="#de6e42" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+                  <!-- Crisp inner terracotta rim -->
+                  <use href="#packwiseLogoText" fill="#b44f2c" stroke="#b44f2c" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+                  <!-- Puffy warm cream fill -->
+                  <use href="#packwiseLogoText" fill="#fffdf6"/>
+                </svg>
+
+                <!-- Cute chunky cartoon pointer hand perched at bottom-right of the logo -->
+                <svg class="title-pointer-hand" viewBox="0 0 116 104" xmlns="http://www.w3.org/2000/svg" role="presentation">
+                  <g transform="rotate(-12 58 52)">
+                    <path d="M18 30 C11 28 8 36 14 42 L44 60 C34 65 32 76 41 81 C49 86 66 88 80 80 C95 71 101 55 95 40 C90 28 78 21 67 24 C63 18 53 19 49 25 C44 21 36 24 34 30 L18 30 Z" fill="#fffdf9" stroke="#3a2f28" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+                    <path d="M40 69 C45 77 63 82 78 73 C88 67 93 56 91 45 C89 58 80 68 65 72 C55 75 45 73 40 69 Z" fill="#ebe3d7"/>
+                    <path d="M50 37 L63 44" fill="none" stroke="#3a2f28" stroke-width="3.6" stroke-linecap="round"/>
+                    <path d="M62 31 L74 38" fill="none" stroke="#3a2f28" stroke-width="3.6" stroke-linecap="round"/>
+                    <path d="M74 31 L82 37" fill="none" stroke="#3a2f28" stroke-width="3.4" stroke-linecap="round"/>
+                    <path d="M44 60 C52 57 59 58 62 63" fill="none" stroke="#3a2f28" stroke-width="3.4" stroke-linecap="round"/>
+                  </g>
+                </svg>
+              </span>
+            </h1>
+
+            <!-- Team members & university affiliation right below the big title -->
+            <div class="title-credits" aria-label="Anggota tim">
+              <span class="title-credits-rule" aria-hidden="true"></span>
+              <ul class="title-credits-list">
+                <li><span>Alysia Nur Estiningtyas</span> <span class="title-credits-nim">(2610312004)</span></li>
+                <li><span>Audria Althafunnisa</span> <span class="title-credits-nim">(2610312008)</span></li>
+                <li><span>Keisha Athalia Junita</span> <span class="title-credits-nim">(2610312017)</span></li>
+              </ul>
+              <p class="title-credits-affil">
+                Teknik Industri <span class="sep" aria-hidden="true">·</span> Universitas Pembangunan “Veteran” Jakarta<span class="sep title-credits-sep-last" aria-hidden="true"> · </span><span class="title-credits-year">Tahun 2025/2026</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="title-actions-zone">
+            <div class="title-btn-row" role="group" aria-label="Main menu">
+              <button
+                type="button"
+                id="btnNewGame"
+                class="title-menu-btn"
+                data-has-progress="<%= hasProgress ? 'true' : 'false' %>"
+              >New game</button>
+              <a
+                href="/play?level=<%= user.currentLevel %>"
+                id="btnContinue"
+                class="title-menu-btn is-primary"
+                data-start="true"
+              ><%= hasProgress ? 'Continue' : 'Play' %></a>
+              <a href="/clothing" class="title-menu-btn">Clothing Shop</a>
+            </div>
+
+            <nav class="title-quick-links" aria-label="Depot sections">
+              <a href="#campaign">Campaign</a>
+              <span class="sep" aria-hidden="true">·</span>
+              <a href="/warehouse">Warehouse</a>
+              <span class="sep" aria-hidden="true">·</span>
+              <a href="/upgrades">Upgrades</a>
+              <span class="sep" aria-hidden="true">·</span>
+              <a href="/statistics">Statistics</a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="title-monitor-bottom" aria-hidden="true">
+      <div class="monitor-bottom-right">
+        <span class="monitor-power-btn"></span>
+        <span class="monitor-dot is-md"></span>
+        <span class="monitor-dot"></span>
+      </div>
+    </div>
+  </div>
+  <div class="title-monitor-stand" aria-hidden="true"></div>
+</section>
+
+<!-- Below-the-fold Depot Campaign & Hub -->
+<div class="page-wrap home-hub-wrap" id="campaign">
+  <div class="home-hub-meta">
+    <p class="meta-line" style="margin:0;">
+      <span><%= user.username %></span>
+      <span class="sep">·</span>
+      <span>Day <%= user.dayNumber %></span>
+      <span class="sep">·</span>
+      <span>Level <%= user.currentLevel %> of 8</span>
+      <span class="sep">·</span>
+      <span><%= user.experience %> XP</span>
+    </p>
+    <a href="#titleStage" class="home-back-top">Back to title</a>
+  </div>
+
+  <section class="kpi-strip" aria-label="Depot summary">
+    <div class="kpi-cell">
+      <div class="kpi-label">Depot Balance</div>
+      <div class="kpi-value">$<%= user.currency %></div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Orders Shipped</div>
+      <div class="kpi-value"><%= stats.totalOrders %></div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Average Utilization</div>
+      <div class="kpi-value"><%= stats.avgSpaceUtilization %>%</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Best Packing Score</div>
+      <div class="kpi-value"><%= stats.bestScore %> / 100</div>
+    </div>
+  </section>
+
+  <section style="margin-bottom:44px;">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+      <h2 class="section-heading" style="margin:0;">Parcel Depot Campaign</h2>
+      <span class="meta-line">Smaller Box, Bigger Pay · Unlock each stage by completing the previous shift</span>
+    </div>
+
+    <div class="level-grid">
+      <% levels.forEach(function(lvl) {
+        const unlocked = lvl.level <= user.currentLevel;
+        const isCurrent = lvl.level === user.currentLevel;
+        const stars = stats.levelBestStars[lvl.level] || 0;
+      %>
+        <article class="level-card <%= unlocked ? '' : 'is-locked' %> <%= isCurrent ? 'is-current' : '' %>">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="level-num">Level <%= lvl.level %></span>
+              <span class="star-row" aria-label="<%= stars %> of 3 stars">
+                <% for (let s = 1; s <= 3; s++) { %>
+                  <span class="<%= s <= stars ? 'star-on' : 'star-off' %>">&#9733;</span>
+                <% } %>
+              </span>
+            </div>
+            <h3 class="level-name"><%= lvl.title %></h3>
+            <p class="level-desc"><%= lvl.subtitle %></p>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="meta-line" style="font-size:0.74rem;"><%= lvl.orders.length %> order<%= lvl.orders.length > 1 ? 's' : '' %> · <%= formatDuration(lvl.timeLimit) %></span>
+            <% if (unlocked) { %>
+              <a href="/play?level=<%= lvl.level %>" class="btn btn-sm <%= isCurrent ? 'btn-primary' : '' %>"><%= stars > 0 ? 'Replay' : 'Play' %></a>
+            <% } else { %>
+              <span class="meta-line" style="font-size:0.76rem;font-weight:700;">Locked</span>
+            <% } %>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  </section>
+
+  <section class="grid-2" style="margin-bottom:24px;">
+    <div class="sheet">
+      <h2 class="section-heading">Clothing Shop Mode</h2>
+      <p style="color:var(--muted);margin:0 0 16px;font-size:0.94rem;">
+        Switch to the boutique cutting mat. Fold garments to reduce their 2D footprint, choose pastel tissue paper,
+        and finish every parcel with personal stickers.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <% clothingLevels.forEach(function(cl) {
+          const stars = stats.clothingBestStars[cl.level] || 0;
+        %>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);">
+            <div>
+              <strong><%= cl.level %>. <%= cl.title %></strong>
+              <div style="font-size:0.8rem;color:var(--muted);"><%= cl.subtitle %></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="star-row" style="font-size:0.9rem;">
+                <% for (let s = 1; s <= 3; s++) { %><span class="<%= s <= stars ? 'star-on' : 'star-off' %>">&#9733;</span><% } %>
+              </span>
+              <a href="/clothing?level=<%= cl.level %>" class="btn btn-sm">Open</a>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <h2 class="section-heading">Warehouse &amp; Depot Tools</h2>
+      <p style="color:var(--muted);margin:0 0 16px;font-size:0.94rem;">
+        Manage <%= productCount %> illustrated packing items, restock cartons and protective supplies, upgrade your
+        workbench, and compare your manual layouts against FFD and BFD packing heuristics.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);">
+          <div>
+            <strong>My Warehouse &amp; Custom Orders</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">Restock cartons and create, edit, pack, or delete orders.</div>
+          </div>
+          <a href="/warehouse" class="btn btn-sm">Manage</a>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);">
+          <div>
+            <strong>Upgrades Shop</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">Invest profits in faster belts, larger shelves, and courier vans.</div>
+          </div>
+          <a href="/upgrades" class="btn btn-sm">Upgrade</a>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);">
+          <div>
+            <strong>Statistics &amp; Exported Reports</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">Inspect FFD vs BFD comparisons and download saved reports.</div>
+          </div>
+          <a href="/statistics" class="btn btn-sm">View Stats</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Cozy New Game Confirmation Modal -->
+<div class="modal-backdrop" id="newGameModal" role="dialog" aria-modal="true" aria-labelledby="newGameTitle" aria-hidden="true">
+  <div class="modal-card title-modal-card">
+    <h2 id="newGameTitle" class="title-modal-heading">Start a new game?</h2>
+    <p class="title-modal-body">
+      This resets your saved depot balance, unlocked levels, and shipped orders back to Day 1 so you can start fresh.
+    </p>
+    <p class="inline-feedback err" id="newGameError" role="alert" style="margin:0 0 12px;display:none;"></p>
+    <div class="title-modal-actions">
+      <button type="button" class="btn" id="btnCancelNewGame">Cancel</button>
+      <button type="button" class="btn btn-primary" id="btnConfirmNewGame">Start New Game</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { getProductSvg } from '/js/art/products.js';
+
+  // Populate allowlisted product illustrations in the floating props & blurred backdrop
+  document.querySelectorAll('[data-product-art]').forEach((slot) => {
+    const id = slot.getAttribute('data-product-art');
+    if (id) {
+      slot.innerHTML = getProductSvg(id);
+    }
+  });
+
+  // Gentle desktop pointer parallax on the outer floating props
+  const stage = document.getElementById('titleStage');
+  const props = Array.from(document.querySelectorAll('.title-prop'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('reduced-motion');
+
+  if (stage && props.length && !reducedMotion && window.matchMedia('(pointer: fine)').matches) {
+    let rafId = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    const applyParallax = () => {
+      rafId = 0;
+      for (const el of props) {
+        const depth = Number(el.dataset.depth) || 12;
+        el.style.setProperty('--px', `${(targetX * depth).toFixed(1)}px`);
+        el.style.setProperty('--py', `${(targetY * depth).toFixed(1)}px`);
+      }
+    };
+
+    stage.addEventListener('pointermove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      targetX = ((e.clientX - rect.left) / rect.width - 0.5) * -1.4;
+      targetY = ((e.clientY - rect.top) / rect.height - 0.5) * -1.4;
+      if (!rafId) rafId = window.requestAnimationFrame(applyParallax);
+    });
+
+    stage.addEventListener('pointerleave', () => {
+      targetX = 0;
+      targetY = 0;
+      if (!rafId) rafId = window.requestAnimationFrame(applyParallax);
+    });
+  }
+
+  // New game reset confirmation dialog
+  const btnNewGame = document.getElementById('btnNewGame');
+  const btnContinue = document.getElementById('btnContinue');
+  const modal = document.getElementById('newGameModal');
+  const btnCancel = document.getElementById('btnCancelNewGame');
+  const btnConfirm = document.getElementById('btnConfirmNewGame');
+  const errEl = document.getElementById('newGameError');
+
+  const closeModal = () => {
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    if (errEl) {
+      errEl.style.display = 'none';
+      errEl.textContent = '';
+    }
+    btnNewGame?.focus();
+  };
+
+  if (btnNewGame) {
+    btnNewGame.addEventListener('click', () => {
+      const hasProgress = btnNewGame.dataset.hasProgress === 'true';
+      if (!hasProgress) {
+        window.location.href = '/play?level=1';
+        return;
+      }
+      if (modal) {
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        btnCancel?.focus();
+      }
+    });
+  }
+
+  btnCancel?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  btnConfirm?.addEventListener('click', async () => {
+    if (!btnConfirm) return;
+    btnConfirm.disabled = true;
+    btnConfirm.textContent = 'Starting...';
+    if (errEl) {
+      errEl.style.display = 'none';
+      errEl.textContent = '';
+    }
+    try {
+      const res = await fetch('/api/user/reset', { method: 'POST' });
+      if (!res.ok) throw new Error('Could not reset depot progress.');
+      window.location.href = '/play?level=1';
+    } catch (err) {
+      btnConfirm.disabled = false;
+      btnConfirm.textContent = 'Start New Game';
+      if (errEl) {
+        errEl.textContent = err instanceof Error ? err.message : 'Could not start a new game.';
+        errEl.style.display = 'block';
+      }
+    }
+  });
+
+  // Keyboard start handshake (Enter/Space on idle title screen, Escape closes modal)
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('is-open')) {
+      e.preventDefault();
+      closeModal();
+      return;
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && !modal?.classList.contains('is-open')) {
+      const active = document.activeElement;
+      const isInteractive = active && active !== document.body && active !== document.documentElement;
+      if (!isInteractive && btnContinue instanceof HTMLAnchorElement) {
+        e.preventDefault();
+        window.location.href = btnContinue.href;
+      }
+    }
+  });
+</script>

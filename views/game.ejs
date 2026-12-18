@@ -1,0 +1,277 @@
+<div class="depot-shell" id="depotRoot">
+  <!-- TOP STRIP: Conveyor Belt + Honey-Oak Supply Shelf + Printer & Corkboard -->
+  <section class="depot-top-strip" aria-label="Order intake and supplies">
+    <!-- Left: Conveyor Belt & Active Customer -->
+    <div class="conveyor-zone" id="conveyorZone">
+      <div class="conveyor-customer-card" id="customerCard">
+        <div class="customer-avatar" id="customerAvatar"></div>
+        <div class="customer-info">
+          <div class="customer-name-row">
+            <span class="customer-name" id="customerName">Loading...</span>
+            <span class="rarity-text" id="customerRarity">Common</span>
+          </div>
+          <div style="font-size:0.74rem;color:var(--muted);" id="customerTitle">Order #—</div>
+          <div class="timer-row">
+            <div class="timer-track">
+              <div class="timer-fill" id="timerFill"></div>
+            </div>
+            <span class="timer-clock" id="timerClock">03:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="conveyor-bottom">
+        <div class="level-banner" id="levelBanner">
+          <%= mode === 'clothing' ? 'Boutique' : 'Level ' + levelConfig.level %> · <%= customOrder ? 'Custom #' + customOrder.orderCode : levelConfig.title %>
+        </div>
+
+        <div class="conveyor-controls" aria-label="Conveyor dispatch controls">
+          <div class="conv-btn-row">
+            <button type="button" class="conv-btn conv-btn-prev" id="btnPrevOrder" title="Previous order">&lt;</button>
+            <button type="button" class="conv-btn conv-btn-pause" id="btnPause" title="Pause shift">II</button>
+            <button type="button" class="conv-btn conv-btn-send" id="btnDispatch" title="Deliver sealed box">Send &gt;</button>
+          </div>
+          <div class="conv-leds" title="Package readiness: Items packed, Handling safe, Sealed with label">
+            <span class="led-item"><span class="led-lamp" id="ledPacked"></span>Fit</span>
+            <span class="led-item"><span class="led-lamp" id="ledSafe"></span>Safe</span>
+            <span class="led-item"><span class="led-lamp" id="ledSeal"></span>Seal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Honey-Oak Supply Shelf (5 sticker stacks + protective bins) -->
+    <div class="wood-surface supply-shelf" aria-label="Packaging supplies">
+      <div class="stamp-row" id="stampRow"></div>
+      <div class="material-row">
+        <button type="button" class="material-bin material-bin-peanuts" data-tool="filler" id="toolFiller" title="Add protective packing peanuts / tissue paper">
+          <span class="material-label" id="fillerLabel"><%= mode === 'clothing' ? 'Tissue' : 'Peanuts' %></span>
+          <span class="stock-badge" id="qtyPeanuts"><%= user.inventory.supplies.peanuts %></span>
+        </button>
+        <button type="button" class="material-bin" data-tool="label" id="toolLabel" title="Apply shipping label to closed box">
+          <svg viewBox="0 0 36 22" width="32" height="20" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="18" rx="2" fill="#fff" stroke="#261e18" stroke-width="2"/>
+            <path d="M6 7 H18 M6 12 H14" stroke="#261e18" stroke-width="2"/>
+            <rect x="22" y="6" width="8" height="10" fill="#334155"/>
+          </svg>
+          <span class="material-label">Label</span>
+          <span class="stock-badge" id="qtyLabels"><%= user.inventory.supplies.labels %></span>
+        </button>
+        <button type="button" class="material-bin material-bin-bubble" data-tool="bubble" id="toolBubble" title="Click a fragile item to wrap in bubble wrap">
+          <span class="material-label">Bubble</span>
+          <span class="stock-badge" id="qtyBubble"><%= user.inventory.supplies.bubbleWrap %></span>
+        </button>
+        <button type="button" class="material-bin material-bin-leak" data-tool="<%= mode === 'clothing' ? 'fold' : 'leak' %>" id="toolSecondary" title="<%= mode === 'clothing' ? 'Click a garment to fold it neatly' : 'Click a liquid item to apply leakproof seal' %>">
+          <span class="material-label"><%= mode === 'clothing' ? 'Fold' : 'Leak Seal' %></span>
+          <span class="stock-badge" id="qtySecondary"><%= mode === 'clothing' ? '∞' : user.inventory.supplies.leakSeal %></span>
+        </button>
+        <button type="button" class="material-bin material-bin-stamp" data-tool="approved" id="toolApproved" title="Stamp closed box as Approved">
+          <span class="material-label">Stamp</span>
+          <span class="stock-badge" style="background:#b91c1c;">OK</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Label Printer, Order Counter & Corkboard Tickets -->
+    <div class="wood-surface cork-printer-unit" aria-label="Order tickets and printer">
+      <div class="printer-col">
+        <button type="button" class="label-printer" id="btnPrinter" title="Select Shipping Label tool">
+          <div class="printer-slot"></div>
+          <div class="printer-slip" id="printerSlip">
+            <span>#---</span>
+            <span style="font-size:0.5rem;letter-spacing:1px;">|||||||</span>
+          </div>
+          <span style="font-size:0.62rem;color:#e2e8f0;font-weight:700;">LABEL</span>
+        </button>
+        <div class="order-counter-box">
+          <div class="counter-screen" id="orderCounter">1/1</div>
+          <button type="button" class="counter-next-btn" id="btnNextOrder" title="Next pinned order">&#9662;</button>
+        </div>
+      </div>
+
+      <div class="corkboard" id="corkboard" aria-label="Pinned order invoices"></div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKBENCH: Wood Frame + Blue/Sage Cutting Mat + Right Box Stack -->
+  <section class="wood-surface workbench-frame" aria-label="Packing workbench">
+    <span class="brass-corner" aria-hidden="true"></span>
+
+    <div class="cutting-mat" id="cuttingMat">
+      <div class="mat-status-toast" id="matToast" role="status" aria-live="polite"></div>
+
+      <!-- Left: Staging Area on Cutting Mat -->
+      <div class="staging-area">
+        <div class="staging-caption">
+          <span>Items to Pack</span>
+          <span class="mono" id="stagingCount" style="font-size:0.78rem;">0 left</span>
+        </div>
+        <div class="staging-items" id="stagingItems"></div>
+      </div>
+
+      <!-- Center: Open 2D Cardboard Box / Pet Carrier -->
+      <div class="box-stage">
+        <div class="box-wrapper" id="boxWrapper">
+          <div class="carrier-handle" aria-hidden="true"></div>
+          <div class="box-flap box-flap-top" data-action="toggle-lid" title="Click to fold box closed"></div>
+          <div class="box-flap box-flap-bottom" data-action="toggle-lid" title="Click to fold box closed"></div>
+          <div class="box-flap box-flap-left" data-action="toggle-lid" title="Click to fold box closed"></div>
+          <div class="box-flap box-flap-right" data-action="toggle-lid" title="Click to fold box closed"></div>
+
+          <div class="box-interior" id="boxInterior" aria-label="2D packing grid">
+            <div class="box-filler-layer" id="boxFillerLayer"></div>
+            <div class="box-grid-lines" id="boxGridLines"></div>
+            <div class="box-ghost-layer" id="boxGhostLayer"></div>
+            <div class="drop-preview" id="dropPreview">
+              <span class="drop-preview-tag" id="dropPreviewTag">Valid</span>
+            </div>
+            <div id="placedItemsLayer"></div>
+
+            <div class="box-lid-overlay" id="boxLidOverlay">
+              <div class="lid-seam"></div>
+              <div class="lid-tape" id="lidTape"></div>
+              <div class="lid-label" id="lidLabel">
+                <strong id="lidLabelCode">#---</strong><br />
+                <span id="lidLabelName">Customer</span>
+                <div class="lid-barcode"></div>
+              </div>
+              <div class="lid-approved-stamp" id="lidApproved">APPROVED</div>
+              <div class="lid-stamps" id="lidStamps"></div>
+              <span class="lid-hint-text" id="lidHintText">Apply tape, label &amp; stamps</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="box-controls-bar">
+          <button type="button" class="btn btn-sm" id="btnRotate">Rotate 90° (R)</button>
+          <% if (mode === 'clothing') { %>
+            <button type="button" class="btn btn-sm" id="btnFoldSelected">Fold Garment (F)</button>
+            <div class="tissue-picker" aria-label="Tissue paper color">
+              <span>Tissue:</span>
+              <button type="button" class="swatch-btn is-active" data-tissue="blush" style="background:#ffb6d1;" title="Blush Pink"></button>
+              <button type="button" class="swatch-btn" data-tissue="mint" style="background:#99e6cf;" title="Mint"></button>
+              <button type="button" class="swatch-btn" data-tissue="cream" style="background:#fde68a;" title="Cream"></button>
+            </div>
+          <% } %>
+          <button type="button" class="btn btn-sm" id="btnToggleLid">Close Flaps</button>
+          <button type="button" class="btn btn-sm btn-success" id="btnDeliverBottom">Deliver Order</button>
+        </div>
+      </div>
+
+      <!-- Right Mat Desk Widgets: Tape, Efficiency Tablet, Calendar, Cash -->
+      <div class="mat-right-widgets">
+        <button type="button" class="tape-dispenser-btn" data-tool="tape" id="toolTape" title="Close & apply packing tape">
+          <span class="tape-handle" aria-hidden="true"></span>
+          <span class="stock-badge" id="qtyTape"><%= user.inventory.supplies.tape %></span>
+        </button>
+
+        <div class="efficiency-tablet" aria-label="Efficiency dashboard">
+          <div class="tablet-screen">
+            <div class="tablet-head">
+              <span id="tabletBoxName">Box Small</span>
+              <span class="mono" id="tabletBoxDims">4×4</span>
+            </div>
+
+            <div class="tablet-metric">
+              <div class="tablet-metric-row">
+                <span>Space Used</span>
+                <span class="mono" id="metricSU">0%</span>
+              </div>
+              <div class="mini-bar"><div class="mini-bar-fill" id="barSU" style="transform:scaleX(0);"></div></div>
+            </div>
+
+            <div class="tablet-metric">
+              <div class="tablet-metric-row">
+                <span>Weight</span>
+                <span class="mono" id="metricWeight">0 / 5 kg</span>
+              </div>
+              <div class="mini-bar"><div class="mini-bar-fill" id="barWeight" style="transform:scaleX(0);"></div></div>
+            </div>
+
+            <div class="tablet-metric-row" style="font-size:0.71rem;">
+              <span>Wasted: <strong class="mono" id="metricWaste">16 u²</strong></span>
+              <span>Cost: <strong class="mono" id="metricCost">$3.00</strong></span>
+            </div>
+
+            <div class="tablet-safety" id="metricSafety">Ready to pack</div>
+
+            <div class="algo-segment" role="group" aria-label="Packing strategy">
+              <button type="button" class="algo-seg-btn is-active" data-algo="Manual">Manual</button>
+              <button type="button" class="algo-seg-btn" data-algo="FFD">FFD</button>
+              <button type="button" class="algo-seg-btn" data-algo="BFD">BFD</button>
+            </div>
+
+            <button type="button" class="tablet-compare-btn" id="btnCompareMath">Compare Algorithms</button>
+          </div>
+        </div>
+
+        <div class="desk-bottom-pair">
+          <div class="flip-calendar" title="Current shift day">
+            <div class="cal-top">Day</div>
+            <div class="cal-num" id="calDay"><%= user.dayNumber %></div>
+          </div>
+          <div class="cash-bill" id="cashBill">$<%= user.currency %></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Far Right: Stacked Flat Cardboard Boxes + Recycle Bin -->
+    <aside class="box-stack-rail" aria-label="Box selection stack">
+      <div class="box-stack-list" id="boxStackList"></div>
+      <button type="button" class="recycle-btn" id="btnRecycle" title="Empty box and return items to mat">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/>
+          <path d="M11 19h8.2a1.8 1.8 0 0 0 1.55-.9 1.78 1.78 0 0 0 .004-1.78L19.5 14"/>
+          <path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/>
+          <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/>
+          <path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
+        </svg>
+        <span>Unpack</span>
+      </button>
+    </aside>
+  </section>
+
+  <!-- BOTTOM PRODUCT TRAY -->
+  <section class="product-tray-panel" aria-label="Order product tray">
+    <div class="tray-summary">
+      <strong id="trayTitle">Order Items</strong>
+      <span id="trayTip" style="color:var(--muted);font-size:0.72rem;display:block;line-height:1.3;"><%= levelConfig.tip %></span>
+    </div>
+    <div class="tray-scroll" id="productTray"></div>
+  </section>
+</div>
+
+<!-- Algorithm Comparison Modal -->
+<div class="modal-backdrop" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="compareTitle">2D-BPP Algorithm Comparison</h2>
+      <button type="button" class="btn btn-sm" id="btnCloseCompare">Close</button>
+    </div>
+    <div id="compareBody"></div>
+  </div>
+</div>
+
+<!-- Pause / Shift Tip Modal -->
+<div class="modal-backdrop" id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="modal-card" style="max-width:440px;text-align:center;">
+    <h2 id="pauseTitle" style="font-family:var(--font-display);margin:0 0 8px;">Shift Paused</h2>
+    <p style="color:var(--muted);margin:0 0 20px;font-size:0.92rem;">
+      Drag products onto the grid, press <strong>R</strong> to rotate 90°, select tools from the wooden shelf to protect
+      fragile/liquid items, fold and tape the box, apply a shipping label, then press <strong>Send &gt;</strong>.
+    </p>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" id="btnResume">Resume Shift</button>
+      <a href="/warehouse" class="btn">Restock Warehouse</a>
+      <a href="/" class="btn btn-ghost">Exit to Home</a>
+    </div>
+  </div>
+</div>
+
+<!-- Dispatch Confirmation / Report Overlay (used between multi-order shifts or redirecting to /results/:id) -->
+<div class="modal-backdrop" id="dispatchModal" role="dialog" aria-modal="true" aria-labelledby="dispatchTitle">
+  <div class="modal-card" style="max-width:520px;text-align:center;" id="dispatchBody"></div>
+</div>
+
+<script type="application/json" id="gameBootstrap"><%- safeJson(bootstrap) %></script>
+<script type="module" src="/js/game.js"></script>

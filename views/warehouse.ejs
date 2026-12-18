@@ -1,0 +1,360 @@
+<div class="page-wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">My Warehouse &amp; Orders</h1>
+      <p class="page-subtitle">Restock cartons and protective supplies, and create, edit, pack, or delete customer orders stored in SQLite via Sequelize.</p>
+    </div>
+    <div style="text-align:right;">
+      <div class="kpi-label">Available Funds · Max Cap <%= user.maxStorage %></div>
+      <div class="kpi-value" id="whBalance">$<%= user.currency %></div>
+    </div>
+  </div>
+
+  <!-- Inventory Restock -->
+  <section class="grid-2" style="margin-bottom:32px;">
+    <div class="sheet">
+      <h2 class="section-heading">Cardboard Boxes &amp; Carriers</h2>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Box</th>
+              <th>Grid / Max</th>
+              <th>Stock</th>
+              <th>Restock</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% boxes.forEach(function(b) { const qty = user.inventory.boxes[b.id] || 0; %>
+              <tr>
+                <td><strong><%= b.name %></strong></td>
+                <td class="mono"><%= b.width %>×<%= b.height %> · <%= b.maxWeight %>kg</td>
+                <td class="mono" data-stock-box="<%= b.id %>"><%= qty %> / <%= user.maxStorage %></td>
+                <td>
+                  <button type="button" class="btn btn-sm buy-btn" data-kind="box" data-id="<%= b.id %>">
+                    +<%= b.restockQty %> ($<%= b.restockPrice %>)
+                  </button>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <h2 class="section-heading">Packaging Materials</h2>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Unit Cost</th>
+              <th>Stock</th>
+              <th>Restock</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% supplies.forEach(function(s) { const qty = user.inventory.supplies[s.id] || 0; %>
+              <tr>
+                <td><strong><%= s.name %></strong></td>
+                <td class="mono">$<%= s.unitCost.toFixed(2) %></td>
+                <td class="mono" data-stock-supply="<%= s.id %>"><%= qty %> / <%= user.maxStorage %></td>
+                <td>
+                  <button type="button" class="btn btn-sm buy-btn" data-kind="supply" data-id="<%= s.id %>">
+                    +<%= s.restockQty %> ($<%= s.restockPrice %>)
+                  </button>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <p class="inline-feedback" id="shopFeedback"></p>
+
+  <!-- Order CRUD Builder -->
+  <section class="sheet" style="margin-bottom:32px;" id="orderFormSection">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+      <h2 class="section-heading" style="margin:0;" id="formHeading">Create Custom Order</h2>
+      <button type="button" class="btn btn-sm btn-ghost" id="btnCancelEdit" style="display:none;">Cancel Edit</button>
+    </div>
+
+    <form id="orderForm">
+      <input type="hidden" id="editOrderId" value="" />
+      <div class="form-grid" style="margin-bottom:14px;">
+        <div class="field">
+          <label for="customerName">Customer Name</label>
+          <input class="input" id="customerName" required maxlength="60" placeholder="e.g. Rina Wijaya" />
+        </div>
+        <div class="field">
+          <label for="orderCode">Invoice Code</label>
+          <input class="input mono" id="orderCode" maxlength="12" placeholder="e.g. W512 (auto if blank)" />
+        </div>
+        <div class="field">
+          <label for="customerType">Customer Rarity</label>
+          <select class="select" id="customerType">
+            <option value="common">Common (1.0×)</option>
+            <option value="uncommon">Uncommon (1.2×)</option>
+            <option value="rare">Rare (1.45× · Filler)</option>
+            <option value="epic">Epic (1.8× · Filler + Stamp)</option>
+            <option value="legendary">Legendary (2.4× · VIP)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gameMode">Game Mode</label>
+          <select class="select" id="gameMode">
+            <option value="depot">Parcel Depot</option>
+            <option value="clothing">Clothing Shop</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label for="orderNotes">Handling Notes</label>
+        <input class="input" id="orderNotes" maxlength="200" placeholder="Optional instructions shown on invoice" />
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label>Click products below to add to this order (1–16 items)</label>
+        <div class="item-picker-grid" id="catalogPicker"></div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <strong style="font-size:0.84rem;">Selected Items (<span id="selectedCount">0</span>):</strong>
+        <div id="selectedItemsList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:30px;"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button type="submit" class="btn btn-primary" id="btnSubmitOrder">Save Order to Database</button>
+        <span class="inline-feedback" id="formFeedback" style="margin:0;"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- Saved Orders Table (Read / Update / Delete) -->
+  <section class="sheet">
+    <h2 class="section-heading">Database Orders (<%= orders.length %>)</h2>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Customer</th>
+            <th>Rarity</th>
+            <th>Mode</th>
+            <th>Items</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTableBody">
+          <% orders.forEach(function(o) { %>
+            <tr data-order-row="<%= o.id %>">
+              <td class="mono"><strong>#<%= o.orderCode %></strong></td>
+              <td><%= o.customerName %></td>
+              <td style="text-transform:capitalize;"><%= o.customerType %></td>
+              <td><%= o.gameMode === 'clothing' ? 'Clothing' : 'Depot' %></td>
+              <td class="mono"><%= o.products ? o.products.length : 0 %></td>
+              <td class="<%= o.orderStatus === 'completed' ? 'status-text-ok' : 'status-text-warn' %>" style="text-transform:capitalize;"><%= o.orderStatus %></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <% if (o.orderStatus !== 'completed') { %>
+                    <a href="<%= o.gameMode === 'clothing' ? '/clothing' : '/play' %>?orderId=<%= o.id %>" class="btn btn-sm btn-success">Pack</a>
+                    <button type="button" class="btn btn-sm edit-order-btn" data-id="<%= o.id %>">Edit</button>
+                  <% } else if (o.packingResult) { %>
+                    <a href="/results/<%= o.id %>" class="btn btn-sm">Report</a>
+                  <% } %>
+                  <button type="button" class="btn btn-sm btn-ghost delete-order-btn" data-id="<%= o.id %>">Delete</button>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script type="application/json" id="warehouseData"><%- safeJson({ products, orders: orders.map((o) => o.toJSON()) }) %></script>
+<script type="module">
+  import { getProductSvg } from '/js/art/products.js';
+
+  const data = JSON.parse(document.getElementById('warehouseData').textContent);
+  const picker = document.getElementById('catalogPicker');
+  const selectedList = document.getElementById('selectedItemsList');
+  const selectedCount = document.getElementById('selectedCount');
+  const form = document.getElementById('orderForm');
+  const formFeedback = document.getElementById('formFeedback');
+  const shopFeedback = document.getElementById('shopFeedback');
+  const balanceEl = document.getElementById('whBalance');
+
+  let selectedIds = ['notebook', 'mug'];
+
+  function renderSelected() {
+    selectedCount.textContent = String(selectedIds.length);
+    selectedList.innerHTML = '';
+    if (!selectedIds.length) {
+      const hint = document.createElement('span');
+      hint.style.fontSize = '0.84rem';
+      hint.style.color = 'var(--muted)';
+      hint.textContent = 'No items selected yet.';
+      selectedList.appendChild(hint);
+      return;
+    }
+    selectedIds.forEach((cid, idx) => {
+      const prod = data.products.find((p) => p.id === cid);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-sm';
+      btn.style.minHeight = '30px';
+      btn.textContent = `${prod ? prod.name : cid} ×`;
+      btn.addEventListener('click', () => {
+        selectedIds.splice(idx, 1);
+        renderSelected();
+      });
+      selectedList.appendChild(btn);
+    });
+  }
+
+  data.products.forEach((p) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'picker-item-btn';
+    const thumb = document.createElement('span');
+    thumb.className = 'picker-thumb';
+    thumb.innerHTML = getProductSvg(p.id);
+    const label = document.createElement('span');
+    label.textContent = `${p.name} (${p.width}×${p.height})`;
+    btn.appendChild(thumb);
+    btn.appendChild(label);
+    btn.addEventListener('click', () => {
+      if (selectedIds.length >= 16) return;
+      selectedIds.push(p.id);
+      renderSelected();
+    });
+    picker.appendChild(btn);
+  });
+  renderSelected();
+
+  // Restock buttons
+  document.querySelectorAll('.buy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const kind = btn.dataset.kind;
+      const itemId = btn.dataset.id;
+      const res = await fetch('/api/shop/buy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, itemId }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        shopFeedback.className = 'inline-feedback err';
+        shopFeedback.textContent = json.error || 'Could not restock.';
+        return;
+      }
+      balanceEl.textContent = `$${json.user.currency}`;
+      const cap = json.user.maxStorage;
+      if (kind === 'box') {
+        const cell = document.querySelector(`[data-stock-box="${itemId}"]`);
+        if (cell) cell.textContent = `${json.user.inventory.boxes[itemId]} / ${cap}`;
+      } else {
+        const cell = document.querySelector(`[data-stock-supply="${itemId}"]`);
+        if (cell) cell.textContent = `${json.user.inventory.supplies[itemId]} / ${cap}`;
+      }
+      shopFeedback.className = 'inline-feedback ok';
+      shopFeedback.textContent = json.message;
+    });
+  });
+
+  // Create / Update order
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!selectedIds.length) {
+      formFeedback.className = 'inline-feedback err';
+      formFeedback.textContent = 'Add at least one item.';
+      return;
+    }
+    const editId = document.getElementById('editOrderId').value;
+    const payload = {
+      customerName: document.getElementById('customerName').value,
+      orderCode: document.getElementById('orderCode').value,
+      customerType: document.getElementById('customerType').value,
+      gameMode: document.getElementById('gameMode').value,
+      notes: document.getElementById('orderNotes').value,
+      items: selectedIds,
+    };
+    const url = editId ? `/api/orders/${editId}` : '/api/orders';
+    const method = editId ? 'PUT' : 'POST';
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      formFeedback.className = 'inline-feedback err';
+      formFeedback.textContent = json.error || 'Save failed.';
+      return;
+    }
+    window.location.reload();
+  });
+
+  // Edit button
+  document.querySelectorAll('.edit-order-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ord = data.orders.find((o) => String(o.id) === btn.dataset.id);
+      if (!ord) return;
+      document.getElementById('editOrderId').value = ord.id;
+      document.getElementById('customerName').value = ord.customerName;
+      document.getElementById('orderCode').value = ord.orderCode;
+      document.getElementById('customerType').value = ord.customerType;
+      document.getElementById('gameMode').value = ord.gameMode;
+      document.getElementById('orderNotes').value = ord.notes || '';
+      selectedIds = (ord.products || []).map((p) => p.catalogId);
+      renderSelected();
+      document.getElementById('formHeading').textContent = `Edit Order #${ord.orderCode}`;
+      document.getElementById('btnSubmitOrder').textContent = 'Update Order';
+      document.getElementById('btnCancelEdit').style.display = 'inline-flex';
+      document.getElementById('orderFormSection').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  document.getElementById('btnCancelEdit').addEventListener('click', () => {
+    document.getElementById('editOrderId').value = '';
+    form.reset();
+    selectedIds = ['notebook', 'mug'];
+    renderSelected();
+    document.getElementById('formHeading').textContent = 'Create Custom Order';
+    document.getElementById('btnSubmitOrder').textContent = 'Save Order to Database';
+    document.getElementById('btnCancelEdit').style.display = 'none';
+  });
+
+  // Inline two-click Delete (no window.confirm)
+  document.querySelectorAll('.delete-order-btn').forEach((btn) => {
+    let armed = false;
+    btn.addEventListener('click', async () => {
+      if (!armed) {
+        armed = true;
+        btn.textContent = 'Confirm?';
+        btn.classList.remove('btn-ghost');
+        btn.classList.add('btn-danger');
+        setTimeout(() => {
+          if (armed) {
+            armed = false;
+            btn.textContent = 'Delete';
+            btn.classList.add('btn-ghost');
+            btn.classList.remove('btn-danger');
+          }
+        }, 3500);
+        return;
+      }
+      const res = await fetch(`/api/orders/${btn.dataset.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        const row = document.querySelector(`[data-order-row="${btn.dataset.id}"]`);
+        if (row) row.remove();
+      }
+    });
+  });
+</script>
